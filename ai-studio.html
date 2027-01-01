@@ -1,36 +1,483 @@
-← Back to Your Studio
-✨ AI Studio
-Let AI understand your voice and create your music.
 
-🎤 Your Singing
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Studio - Your Studio</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+    background: #f8f5ed;
+    color: #173f35;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    padding: 20px 10px;
+}
+
+h1 {
+    color: #173f35;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #666;
+}
+
+.back {
+    display: inline-block;
+    color: #245c4b;
+    text-decoration: none;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.section {
+    background: white;
+    padding: 22px;
+    margin: 18px 0;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+}
+
+h2 {
+    color: #245c4b;
+    margin-top: 0;
+}
+
+p {
+    line-height: 1.6;
+}
+
+button, select, input {
+    font-size: 16px;
+}
+
+button {
+    background: #245c4b;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 8px;
+    margin: 7px 5px 7px 0;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #173f35;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+select, input[type="file"] {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0 15px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.instrument-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+    margin: 15px 0;
+}
+
+.instrument {
+    background: #f8f5ed;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.instrument input {
+    margin-right: 7px;
+}
+
+.status {
+    background: #f8f5ed;
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 12px;
+    color: #245c4b;
+    line-height: 1.5;
+}
+
+audio {
+    width: 100%;
+    margin-top: 12px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px 10px;
+    color: #666;
+    line-height: 1.7;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<a class="back" href="index.html">← Back to Your Studio</a>
+
+<header>
+    <h1>✨ AI Studio</h1>
+    <p class="subtitle">
+        Let AI understand your voice and create your music.
+    </p>
+</header>
+
+<!-- YOUR SINGING -->
+
+<section class="section">
+
+<h2>🎤 Your Singing</h2>
+
+<p>
 Upload a recording of your singing for musical analysis.
+</p>
 
-Select Your Audio Recording No file chosen
-Or record your singing directly.
+<label for="audioFile"><strong>Select Your Audio Recording</strong></label>
 
-🎙 Start Recording ■ Stop Recording
-🎼 AI Music Analysis
-AI will analyse your singing to identify:
+<input
+    type="file"
+    id="audioFile"
+    accept="audio/*"
+>
 
-Melody and musical notes
-Musical key and scale
-Tempo and rhythm
-Voice pitch and singing style
-Suitable musical arrangement
-✨ Analyse My Singing
-🎹 Create Your Musical Band
-Choose Music Style 
-Folk Music
- Choose Musical Mood 
-Emotional
-Select instruments for your arrangement:
+<p>Or record your singing directly.</p>
 
- 🥁 Drums  🪘 Tabla  🎹 Piano  🎸 Guitar  🪈 Flute  🎻 Strings  🎶 Harmonium  🎵 Bass
-✨ Generate Musical Arrangement
-Your AI music studio is ready.
-🎧 Your Generated Music
-Your generated musical arrangement will appear here.
+<button id="startRecording">🎙 Start Recording</button>
+<button id="stopRecording" disabled>■ Stop Recording</button>
 
-AI music generation connection coming soon.
+<div id="recordingStatus" class="status">
+    Ready to record your voice.
+</div>
 
-YOUR STUDIO — The place that matches your heartbeat.
+<audio id="audioPreview" controls hidden></audio>
+
+</section>
+
+<!-- AI MUSIC ANALYSIS -->
+
+<section class="section">
+
+<h2>🎼 AI Music Analysis</h2>
+
+<p>AI will analyse your singing to identify:</p>
+
+<ul>
+    <li>Melody and musical notes</li>
+    <li>Musical key and scale</li>
+    <li>Tempo and rhythm</li>
+    <li>Voice pitch and singing style</li>
+    <li>Suitable musical arrangement</li>
+</ul>
+
+<button id="analyseButton">✨ Analyse My Singing</button>
+
+<div id="analysisStatus" class="status">
+    Your recording will be ready for AI analysis when an AI service is connected.
+</div>
+
+</section>
+
+<!-- CREATE MUSICAL BAND -->
+
+<section class="section">
+
+<h2>🎹 Create Your Musical Band</h2>
+
+<label for="musicStyle"><strong>Choose Music Style</strong></label>
+
+<select id="musicStyle">
+    <option value="folk">Folk Music</option>
+    <option value="sindhi-folk">Sindhi Folk</option>
+    <option value="balochi">Balochi Music</option>
+    <option value="classical">Classical Music</option>
+    <option value="sufi">Sufi Music</option>
+    <option value="ghazal">Ghazal</option>
+    <option value="pop">Pop Music</option>
+    <option value="romantic">Romantic Music</option>
+</select>
+
+<label for="musicMood"><strong>Choose Musical Mood</strong></label>
+
+<select id="musicMood">
+    <option value="emotional">Emotional</option>
+    <option value="romantic">Romantic</option>
+    <option value="energetic">Energetic</option>
+    <option value="peaceful">Peaceful</option>
+    <option value="devotional">Devotional</option>
+    <option value="sad">Sad</option>
+    <option value="joyful">Joyful</option>
+</select>
+
+<p><strong>Select instruments for your arrangement:</strong></p>
+
+<div class="instrument-grid">
+
+    <label class="instrument">
+        <input type="checkbox" value="drums" checked>
+        🥁 Drums
+    </label>
+
+    <label class="instrument">
+        <input type="checkbox" value="tabla" checked>
+        🪘 Tabla
+    </label>
+
+    <label class="instrument">
+        <input type="checkbox" value="piano">
+        🎹 Piano
+    </label>
+
+    <label class="instrument">
+        <input type="checkbox" value="guitar">
+        🎸 Guitar
+    </label>
+
+    <label class="instrument">
+        <input type="checkbox" value="flute">
+        🪈 Flute
+    </label>
+
+    <label class="instrument">
+        <input type="checkbox" value="strings">
+        🎻 Strings / Pad
+    </label>
+
+    <label class="instrument">
+        <input type="checkbox" value="harmonium">
+        🎶 Harmonium
+    </label>
+
+    <label class="instrument">
+        <input type="checkbox" value="bass">
+        🎵 Bass
+    </label>
+
+</div>
+
+<button id="generateButton">
+    ✨ Generate Musical Arrangement
+</button>
+
+<div id="generationStatus" class="status">
+    Your AI music studio is ready.
+</div>
+
+</section>
+
+<!-- GENERATED MUSIC -->
+
+<section class="section">
+
+<h2>🎧 Your Generated Music</h2>
+
+<p id="outputMessage">
+    Your generated musical arrangement will appear here.
+</p>
+
+<div id="generatedAudio"></div>
+
+<p class="status">
+    AI music generation connection coming soon.
+</p>
+
+</section>
+
+<footer>
+    <strong>YOUR STUDIO</strong><br>
+    The place that matches your heartbeat.
+</footer>
+
+</div>
+
+<script>
+
+// AUDIO UPLOAD AND PREVIEW
+
+const audioFile = document.getElementById("audioFile");
+const audioPreview = document.getElementById("audioPreview");
+const recordingStatus = document.getElementById("recordingStatus");
+
+let audioURL = null;
+let mediaRecorder = null;
+let audioChunks = [];
+let microphoneStream = null;
+
+function showAudio(blob) {
+    if (audioURL) {
+        URL.revokeObjectURL(audioURL);
+    }
+
+    audioURL = URL.createObjectURL(blob);
+    audioPreview.src = audioURL;
+    audioPreview.hidden = false;
+
+    recordingStatus.textContent =
+        "Your recording is ready. You can listen to it below.";
+}
+
+audioFile.addEventListener("change", function() {
+    const file = this.files[0];
+
+    if (!file) return;
+
+    if (audioURL) {
+        URL.revokeObjectURL(audioURL);
+    }
+
+    audioURL = URL.createObjectURL(file);
+    audioPreview.src = audioURL;
+    audioPreview.hidden = false;
+
+    recordingStatus.textContent =
+        "Audio uploaded successfully: " + file.name;
+});
+
+// MICROPHONE RECORDING
+
+const startButton = document.getElementById("startRecording");
+const stopButton = document.getElementById("stopRecording");
+
+startButton.addEventListener("click", async function() {
+
+    try {
+
+        if (!navigator.mediaDevices ||
+            !navigator.mediaDevices.getUserMedia ||
+            !window.MediaRecorder) {
+
+            recordingStatus.textContent =
+                "Your browser does not support audio recording.";
+
+            return;
+        }
+
+        microphoneStream =
+            await navigator.mediaDevices.getUserMedia({ audio: true });
+
+        audioChunks = [];
+
+        mediaRecorder = new MediaRecorder(microphoneStream);
+
+        mediaRecorder.ondataavailable = function(event) {
+            if (event.data.size > 0) {
+                audioChunks.push(event.data);
+            }
+        };
+
+        mediaRecorder.onstop = function() {
+
+            const blob = new Blob(audioChunks, {
+                type: mediaRecorder.mimeType || "audio/webm"
+            });
+
+            showAudio(blob);
+
+            microphoneStream.getTracks().forEach(track => track.stop());
+            microphoneStream = null;
+        };
+
+        mediaRecorder.start();
+
+        startButton.disabled = true;
+        stopButton.disabled = false;
+
+        recordingStatus.textContent =
+            "Recording your singing...";
+
+    } catch (error) {
+
+        recordingStatus.textContent =
+            "Microphone access failed. Please allow microphone permission and try again.";
+
+    }
+
+});
+
+stopButton.addEventListener("click", function() {
+
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+    }
+
+    startButton.disabled = false;
+    stopButton.disabled = true;
+
+});
+
+// AI ANALYSIS PLACEHOLDER
+
+document.getElementById("analyseButton").addEventListener("click", function() {
+
+    if (!audioFile.files.length && !audioPreview.src) {
+        document.getElementById("analysisStatus").textContent =
+            "Please upload or record your singing first.";
+        return;
+    }
+
+    document.getElementById("analysisStatus").textContent =
+        "Your recording is ready. AI analysis will become available when we connect an AI music analysis service.";
+
+});
+
+// MUSIC ARRANGEMENT PLACEHOLDER
+
+document.getElementById("generateButton").addEventListener("click", function() {
+
+    const style = document.getElementById("musicStyle").value;
+    const mood = document.getElementById("musicMood").value;
+
+    const instruments = Array.from(
+        document.querySelectorAll(
+            ".instrument input:checked"
+        )
+    ).map(input => input.value);
+
+    const status = document.getElementById("generationStatus");
+
+    if (instruments.length === 0) {
+        status.textContent =
+            "Please select at least one musical instrument.";
+        return;
+    }
+
+    status.textContent =
+        "Your arrangement preferences are ready. Style: " +
+        style +
+        " | Mood: " +
+        mood +
+        " | Instruments: " +
+        instruments.join(", ") +
+        ". AI generation will be available after connecting an AI music service.";
+
+});
+
+</script>
+
+</body>
+</html>
