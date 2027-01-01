@@ -1,46 +1,187 @@
-YOUR STUDIO
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#173f35">
+
+<title>Your Studio — The Place That Matches Your Heartbeat</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    background: #f8f5ed;
+    color: #173f35;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    padding: 35px 15px;
+}
+
+header h1 {
+    font-size: 34px;
+    margin-bottom: 10px;
+    letter-spacing: 2px;
+}
+
+.tagline {
+    font-size: 17px;
+    color: #245c4b;
+    font-style: italic;
+}
+
+.welcome {
+    text-align: center;
+    margin: 25px 0;
+}
+
+.welcome h2 {
+    font-size: 25px;
+}
+
+.welcome p {
+    color: #666;
+}
+
+.studio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px;
+    margin-top: 25px;
+}
+
+.studio-card {
+    display: block;
+    padding: 25px 20px;
+    background: white;
+    border-radius: 15px;
+    text-decoration: none;
+    color: #173f35;
+    box-shadow: 0 3px 12px #00000012;
+    border: 1px solid #e8e4da;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.studio-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 7px 18px #00000018;
+}
+
+.studio-card h3 {
+    font-size: 21px;
+    margin-top: 0;
+}
+
+.studio-card p {
+    color: #666;
+    line-height: 1.6;
+}
+
+.open-link {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 10px 16px;
+    background: #245c4b;
+    color: white;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+footer {
+    text-align: center;
+    margin-top: 45px;
+    padding: 20px;
+    color: #777;
+    font-size: 13px;
+    line-height: 1.8;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+<h1>YOUR STUDIO</h1>
+<div class="tagline">
 The place that matches your heartbeat.
-Welcome to Your Musical World
-Sing your heart. Create your music.
+</div>
+</header>
 
-Explore Your Musical World
-🎹
-Manual Studio
-Create your own musical arrangements. Choose rhythms, instruments, tempo and scale. Make music without depending on AI.
+<section class="welcome">
+<h2>Welcome to Your Musical World</h2>
+<p>Sing your heart. Create your music.</p>
+</section>
 
-Open Manual Studio
-✨
-AI Studio
-Let AI analyse your singing and help create musical arrangements that match your voice and melody.
+<div class="studio-grid">
 
-Open AI Studio
-🎼
-Instrument Library
-Explore our musical instruments and future collections of ready-made dhuns.
+<a href="manual-studio.html" class="studio-card">
+<h3>🎹 Manual Studio</h3>
+<p>
+Create your own musical arrangements.
+Choose rhythms, instruments, tempo and scale.
+Make music without depending on AI.
+</p>
+<span class="open-link">Open Manual Studio →</span>
+</a>
 
-🥁
-Drums
-🪘
-Tabla
-🎸
-Guitar
-🎹
-Piano
-🪈
-Flute
-🎻
-Strings
-🎶
-Harmonium
-🎵
-Bass & Pad
-Explore Instruments
-🎤
-Vocal Studio
-Record your voice and explore echo, reverb, pitch control and vocal effects.
+<a href="ai-studio.html" class="studio-card">
+<h3>✨ AI Studio</h3>
+<p>
+Let AI analyse your singing and help create
+musical arrangements that match your voice
+and melody.
+</p>
+<span class="open-link">Open AI Studio →</span>
+</a>
 
-Open Vocal Studio
-Your musical journey starts here.
-YOUR STUDIO
-The place that matches your heartbeat.
-Sing your heart. Create your music.
+<a href="instrument-library.html" class="studio-card">
+<h3>🎼 Instrument Library</h3>
+<p>
+Explore instruments, musical sounds,
+ready-made dhuns and background music
+for your singing practice.
+</p>
+<span class="open-link">Explore Instruments →</span>
+</a>
+
+<a href="vocal-studio.html" class="studio-card">
+<h3>🎤 Vocal Studio</h3>
+<p>
+Record your voice, listen to your singing
+and prepare your vocals for musical
+arrangements.
+</p>
+<span class="open-link">Open Vocal Studio →</span>
+</a>
+
+</div>
+
+<footer>
+<strong>Your Studio</strong><br>
+The place that matches your heartbeat.<br>
+A musical world for every singer.
+</footer>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
