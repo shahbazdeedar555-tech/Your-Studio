@@ -238,3 +238,135 @@ footer p {
     width: 100%;
   }
 }
+
+
+/* =================================
+   MANUAL STUDIO
+================================= */
+
+.manual-container {
+    max-width: 850px;
+    margin: auto;
+    padding: 20px;
+}
+
+.manual-heading {
+    text-align: center;
+    padding: 25px 10px;
+}
+
+.manual-heading h1 {
+    color: var(--green-dark);
+    margin-bottom: 10px;
+}
+
+.manual-heading p {
+    color: var(--muted);
+}
+
+.manual-panel {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 25px;
+    margin-bottom: 22px;
+    box-shadow: 0 5px 18px rgba(23, 63, 53, 0.07);
+}
+
+.manual-panel h2 {
+    color: var(--green-dark);
+    margin-bottom: 18px;
+}
+
+.manual-panel > label {
+    display: block;
+    font-weight: bold;
+    color: var(--green-dark);
+    margin: 17px 0 7px;
+}
+
+.manual-panel select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--cream);
+    color: var(--text);
+    font-size: 15px;
+}
+
+.tempo-row {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.tempo-row input {
+    flex: 1;
+    min-width: 0;
+    accent-color: var(--green);
+}
+
+.tempo-row strong {
+    color: var(--green);
+    white-space: nowrap;
+}
+
+.manual-instruments {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.manual-instruments label {
+    padding: 14px 9px;
+    background: var(--green-light);
+    border: 1px solid #dce8df;
+    border-radius: 9px;
+    font-size: 14px;
+    color: var(--green-dark);
+    cursor: pointer;
+}
+
+.manual-instruments input {
+    accent-color: var(--green);
+    margin-right: 5px;
+}
+
+.player-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.stop-button {
+    background: #9b4949;
+}
+
+.stop-button:hover {
+    background: #773434;
+}
+
+.music-note {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 18px;
+}
+
+.back-link {
+    display: inline-block;
+    margin: 10px 0 25px;
+    color: var(--green);
+    font-weight: bold;
+    text-decoration: none;
+}
+
+@media (max-width: 480px) {
+    .manual-instruments {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .manual-panel {
+        padding: 18px;
+    }
+}
