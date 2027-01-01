@@ -1,0 +1,240 @@
+
+/* =================================
+   YOUR STUDIO
+   The place that matches your heartbeat.
+================================= */
+
+:root {
+  --green-dark: #173f35;
+  --green: #245c4b;
+  --green-light: #e9f0eb;
+  --gold: #d8b56b;
+  --cream: #f8f5ed;
+  --white: #ffffff;
+  --text: #263b33;
+  --muted: #718078;
+  --border: #e5e4d9;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* HEADER */
+
+header {
+  background: linear-gradient(
+    135deg,
+    var(--green-dark),
+    #28634f
+  );
+  color: var(--white);
+  text-align: center;
+  padding: 45px 15px;
+  border-bottom: 4px solid var(--gold);
+}
+
+.logo {
+  font-size: clamp(29px, 6vw, 43px);
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: var(--gold);
+}
+
+.tagline {
+  margin-top: 10px;
+  font-size: 15px;
+  letter-spacing: 1px;
+  color: var(--cream);
+}
+
+/* INTRODUCTION */
+
+.intro {
+  text-align: center;
+  padding: 35px 15px 20px;
+}
+
+.intro h2 {
+  color: var(--green-dark);
+  font-size: 25px;
+  margin-bottom: 8px;
+}
+
+.intro p {
+  color: var(--muted);
+  font-size: 16px;
+}
+
+/* MAIN CONTAINER */
+
+.studio-container {
+  width: 100%;
+  max-width: 900px;
+  margin: auto;
+  padding: 20px;
+}
+
+/* STUDIO CARDS */
+
+.studio-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 25px;
+  margin-bottom: 22px;
+  box-shadow: 0 5px 18px rgba(23, 63, 53, 0.07);
+  transition: transform 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.studio-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 24px rgba(23, 63, 53, 0.12);
+}
+
+.studio-card h3 {
+  color: var(--green-dark);
+  font-size: 21px;
+  margin-bottom: 10px;
+}
+
+.studio-card p {
+  color: var(--muted);
+  font-size: 15px;
+  margin-bottom: 18px;
+}
+
+/* BUTTONS */
+
+button {
+  display: inline-block;
+  background: var(--green);
+  color: var(--white);
+  border: none;
+  border-radius: 9px;
+  padding: 12px 21px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s ease,
+              transform 0.2s ease;
+}
+
+button:hover {
+  background: var(--green-dark);
+  transform: translateY(-2px);
+}
+
+button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.ai-button {
+  background: var(--gold);
+  color: var(--green-dark);
+}
+
+.ai-button:hover {
+  background: #c49a50;
+}
+
+/* INSTRUMENT LIBRARY */
+
+.instrument-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.instrument {
+  background: var(--green-light);
+  border: 1px solid #dce8df;
+  border-radius: 10px;
+  padding: 16px 8px;
+  text-align: center;
+  color: var(--green-dark);
+  font-weight: bold;
+  font-size: 14px;
+  transition: background 0.2s ease;
+}
+
+.instrument:hover {
+  background: #dce9df;
+}
+
+/* STATUS */
+
+.status {
+  text-align: center;
+  color: var(--green);
+  background: #edf2eb;
+  border-radius: 10px;
+  padding: 15px;
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+/* FOOTER */
+
+footer {
+  background: var(--green-dark);
+  color: var(--cream);
+  text-align: center;
+  padding: 28px 15px;
+  margin-top: 30px;
+  border-top: 4px solid var(--gold);
+}
+
+footer strong {
+  color: var(--gold);
+  font-size: 19px;
+  letter-spacing: 2px;
+}
+
+footer p {
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (min-width: 600px) {
+  .instrument-list {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .studio-container {
+    padding: 30px;
+  }
+}
+
+@media (max-width: 380px) {
+  .studio-card {
+    padding: 18px;
+  }
+
+  .logo {
+    letter-spacing: 2px;
+  }
+
+  button {
+    width: 100%;
+  }
+}
