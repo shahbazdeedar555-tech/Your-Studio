@@ -16,10 +16,10 @@ h1{color:#173f35;margin-bottom:8px}
 h2{color:#245c4b;margin-top:0}
 p{line-height:1.6}
 button,select,input{font-size:16px}
-button{background:#245c4b;color:white;border:0;padding:12px 18px;border-radius:8px;margin:7px 5px 7px 0;cursor:pointer}
+button{background:#245c4b;color:white;border:0;padding:12px 16px;border-radius:8px;margin:7px 5px 7px 0;cursor:pointer}
 button:hover{background:#173f35}
 button:disabled{opacity:.5;cursor:not-allowed}
-select,input[type=file]{width:100%;padding:12px;margin:8px 0 15px;border:1px solid #ccc;border-radius:8px;background:#fff}
+select,input[type=file],input[type=text],input[type=number]{width:100%;padding:12px;margin:8px 0 15px;border:1px solid #ccc;border-radius:8px;background:#fff}
 .instrument-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:15px 0}
 .instrument{background:#f8f5ed;padding:12px;border-radius:8px}
 .instrument input{margin-right:7px}
@@ -31,6 +31,14 @@ audio{width:100%;margin-top:12px}
 .editor-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 .editor-controls label{font-weight:bold;font-size:14px}
 .editor-controls input{width:100%;padding:10px;margin-top:6px;border:1px solid #ccc;border-radius:8px}
+.track-card{border:1px solid #d9e2dc;background:#fbfcfa;border-radius:10px;padding:13px;margin:12px 0}
+.track-title{font-weight:bold;font-size:17px;color:#173f35}
+.track-meta{font-size:13px;color:#666;margin:5px 0 8px}
+.track-actions{display:flex;flex-wrap:wrap;gap:5px}
+.track-actions button{font-size:14px;padding:9px 12px;margin:3px 3px 3px 0}
+.track-actions .danger{background:#9b3434}
+.track-actions .secondary{background:#65766e}
+.empty-tracks{padding:16px;text-align:center;color:#666;background:#f8f5ed;border-radius:8px}
 footer{text-align:center;padding:25px 10px;color:#666;line-height:1.7}
 @media(max-width:520px){body{padding:12px}.section{padding:16px}.editor-controls{grid-template-columns:1fr}}
 </style>
@@ -53,21 +61,33 @@ footer{text-align:center;padding:25px 10px;color:#666;line-height:1.7}
 
 <div class="result-box" id="vocalEditor">
 <h3>✂️ Vocal Line Editor</h3>
-<p class="editor-help">Listen to your recording. Move the playback position to the beginning of the line and press Set Start. Move to the end of that line and press Set End. Then record the corrected line and replace only that section.</p>
+<p class="editor-help">Listen to your recording. Move the playback position to the beginning of the line and press Set Start. Move to the end of that line and press Set End. You can save the selected line in the Vocal Track Manager, or record a correction and replace this section.</p>
 <div class="editor-controls">
 <label>Selected line starts (seconds)<input type="number" id="editStart" min="0" step="0.05" value="0"></label>
 <label>Selected line ends (seconds)<input type="number" id="editEnd" min="0" step="0.05" value="0"></label>
 </div>
 <button type="button" id="markEditStart">📍 Set Start from Playback</button>
 <button type="button" id="markEditEnd">📍 Set End from Playback</button>
-<div class="status" id="editorStatus">Upload or record a song, then select the time range you want to correct.</div>
+<div class="status" id="editorStatus">Upload or record a song, then select the time range you want to work with.</div>
+<button type="button" id="saveSelectedTrack" disabled>➕ Save Selected Line to Manager</button>
 <button type="button" id="recordReplacement" disabled>🎙 Record Corrected Line</button>
 <button type="button" id="stopReplacement" disabled>■ Stop Corrected Line</button>
 <button type="button" id="applyReplacement" disabled>✂️ Replace Selected Line</button>
-<button type="button" id="saveRecording" disabled>💾 Save Recording</button>
-<button type="button" id="deleteRecording" disabled>🗑 Delete Recording</button>
-<p class="editor-help">Tip: Set Start and End precisely. The corrected recording replaces the selected time range; everything before and after it is preserved.</p>
+<button type="button" id="saveRecording" disabled>💾 Save Full Recording</button>
+<button type="button" id="deleteRecording" disabled>🗑 Delete Full Recording</button>
+<p class="editor-help">The corrected line replaces the selected time range. Everything before and after that range is preserved. Save a line to the manager before trying a replacement if you want to keep the original line separately.</p>
 </div>
+</section>
+
+<section class="section">
+<h2>🎚️ Vocal Track Manager</h2>
+<p>Save individual lines from your song, listen to them separately, download them, or load a saved line into the editor as a correction.</p>
+<label for="trackName"><strong>Name for the selected line</strong></label>
+<input type="text" id="trackName" maxlength="70" placeholder="Example: Verse 1 - Line 1">
+<button type="button" id="refreshTracks">↻ Refresh Track List</button>
+<div id="trackManagerStatus" class="status">Opening your local track library...</div>
+<div id="trackList"><div class="empty-tracks">Loading saved vocal tracks...</div></div>
+<p class="editor-help">Tracks are stored in this browser on this device using local browser storage. They are not uploaded to GitHub or sent to a server. Clearing browser site data may remove them, so download important tracks as backups.</p>
 </section>
 
 <section class="section">
@@ -122,37 +142,42 @@ const stopButton=document.getElementById("stopRecording");
 const analyseButton=document.getElementById("analyseButton");
 const analysisStatus=document.getElementById("analysisStatus");
 const analysisResults=document.getElementById("analysisResults");
-
 let audioURL=null,currentAudioBlob=null,mediaRecorder=null,audioChunks=[],microphoneStream=null;
 
+function setEditorReady(ready){
+ document.getElementById("markEditStart").disabled=!ready;
+ document.getElementById("markEditEnd").disabled=!ready;
+ document.getElementById("saveSelectedTrack").disabled=!ready;
+ document.getElementById("recordReplacement").disabled=!ready;
+ document.getElementById("saveRecording").disabled=!ready;
+ document.getElementById("deleteRecording").disabled=!ready;
+}
 function showAudio(blob){
  currentAudioBlob=blob;
  if(audioURL)URL.revokeObjectURL(audioURL);
  audioURL=URL.createObjectURL(blob);
- audioPreview.src=audioURL;
- audioPreview.hidden=false;
+ audioPreview.src=audioURL;audioPreview.hidden=false;
  recordingStatus.textContent="Your recording is ready. You can listen below.";
  analysisStatus.textContent="Audio ready. Press Analyse My Singing.";
  analysisResults.textContent="";
+ replacementBlob=null;
+ document.getElementById("applyReplacement").disabled=true;
  setEditorReady(true);
 }
 audioFile.addEventListener("change",function(){
  const file=this.files[0];if(!file)return;
  if(!file.type.startsWith("audio/")){recordingStatus.textContent="Please select a valid audio file.";return;}
- showAudio(file);
- recordingStatus.textContent="Audio uploaded successfully: "+file.name;
+ showAudio(file);recordingStatus.textContent="Audio uploaded successfully: "+file.name;
 });
 startButton.addEventListener("click",async function(){
  try{
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error("Your browser does not support audio recording.");
-  microphoneStream=await navigator.mediaDevices.getUserMedia({audio:true});
-  audioChunks=[];
+  microphoneStream=await navigator.mediaDevices.getUserMedia({audio:true});audioChunks=[];
   mediaRecorder=new MediaRecorder(microphoneStream);
   mediaRecorder.ondataavailable=e=>{if(e.data.size>0)audioChunks.push(e.data);};
   mediaRecorder.onstop=function(){
    const blob=new Blob(audioChunks,{type:mediaRecorder.mimeType||"audio/webm"});
-   showAudio(blob);
-   microphoneStream?.getTracks().forEach(t=>t.stop());microphoneStream=null;
+   showAudio(blob);microphoneStream?.getTracks().forEach(t=>t.stop());microphoneStream=null;
    startButton.disabled=false;stopButton.disabled=true;
   };
   mediaRecorder.start();startButton.disabled=true;stopButton.disabled=false;
@@ -163,68 +188,31 @@ startButton.addEventListener("click",async function(){
   startButton.disabled=false;stopButton.disabled=true;
  }
 });
-stopButton.addEventListener("click",function(){
- if(mediaRecorder&&mediaRecorder.state==="recording")mediaRecorder.stop();
-});
+stopButton.addEventListener("click",function(){if(mediaRecorder&&mediaRecorder.state==="recording")mediaRecorder.stop();});
 
-const editStart=document.getElementById("editStart");
-const editEnd=document.getElementById("editEnd");
+const editStart=document.getElementById("editStart"),editEnd=document.getElementById("editEnd");
 const editorStatus=document.getElementById("editorStatus");
-const markEditStart=document.getElementById("markEditStart");
-const markEditEnd=document.getElementById("markEditEnd");
-const recordReplacement=document.getElementById("recordReplacement");
+const replacementButton=document.getElementById("recordReplacement");
 const stopReplacement=document.getElementById("stopReplacement");
 const applyReplacement=document.getElementById("applyReplacement");
 const saveRecording=document.getElementById("saveRecording");
 const deleteRecording=document.getElementById("deleteRecording");
 let replacementRecorder=null,replacementChunks=[],replacementStream=null,replacementBlob=null;
 
-function setEditorReady(ready){
- markEditStart.disabled=!ready;markEditEnd.disabled=!ready;
- recordReplacement.disabled=!ready;saveRecording.disabled=!ready;deleteRecording.disabled=!ready;
-}
 audioPreview.addEventListener("loadedmetadata",function(){
  const d=Number.isFinite(audioPreview.duration)?audioPreview.duration:0;
  editStart.max=d;editEnd.max=d;
  if(Number(editEnd.value)>d)editEnd.value=d.toFixed(2);
- editorStatus.textContent="Recording loaded ("+d.toFixed(2)+" seconds). Set the start and end of the line to correct.";
+ editorStatus.textContent="Recording loaded ("+d.toFixed(2)+" seconds). Set the start and end of the line.";
  setEditorReady(!!currentAudioBlob);
 });
-markEditStart.addEventListener("click",function(){
- if(!currentAudioBlob)return;
- editStart.value=Math.max(0,audioPreview.currentTime).toFixed(2);
+document.getElementById("markEditStart").addEventListener("click",function(){
+ if(!currentAudioBlob)return;editStart.value=Math.max(0,audioPreview.currentTime).toFixed(2);
  editorStatus.textContent="Start point set to "+editStart.value+" seconds.";
 });
-markEditEnd.addEventListener("click",function(){
- if(!currentAudioBlob)return;
- editEnd.value=Math.max(0,audioPreview.currentTime).toFixed(2);
+document.getElementById("markEditEnd").addEventListener("click",function(){
+ if(!currentAudioBlob)return;editEnd.value=Math.max(0,audioPreview.currentTime).toFixed(2);
  editorStatus.textContent="End point set to "+editEnd.value+" seconds.";
-});
-recordReplacement.addEventListener("click",async function(){
- try{
-  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error("This browser does not support microphone recording.");
-  replacementStream=await navigator.mediaDevices.getUserMedia({audio:true});
-  replacementChunks=[];replacementBlob=null;
-  replacementRecorder=new MediaRecorder(replacementStream);
-  replacementRecorder.ondataavailable=e=>{if(e.data.size)replacementChunks.push(e.data);};
-  replacementRecorder.onstop=function(){
-   replacementBlob=new Blob(replacementChunks,{type:replacementRecorder.mimeType||"audio/webm"});
-   replacementStream?.getTracks().forEach(t=>t.stop());replacementStream=null;
-   stopReplacement.disabled=true;recordReplacement.disabled=false;
-   applyReplacement.disabled=!replacementBlob;
-   editorStatus.textContent="Corrected line recorded. Press Replace Selected Line when ready.";
-  };
-  replacementRecorder.start();
-  recordReplacement.disabled=true;stopReplacement.disabled=false;applyReplacement.disabled=true;
-  editorStatus.textContent="Recording the corrected line now...";
- }catch(error){
-  editorStatus.textContent="Could not record corrected line: "+error.message;
-  replacementStream?.getTracks().forEach(t=>t.stop());replacementStream=null;
-  recordReplacement.disabled=!currentAudioBlob;stopReplacement.disabled=true;
- }
-});
-stopReplacement.addEventListener("click",function(){
- if(replacementRecorder&&replacementRecorder.state==="recording")replacementRecorder.stop();
 });
 
 function audioBufferToWav(buffer){
@@ -242,9 +230,153 @@ function audioBufferToWav(buffer){
  return new Blob([ab],{type:"audio/wav"});
 }
 async function decodeAudioBlob(blob,ctx){const a=await blob.arrayBuffer();return await ctx.decodeAudioData(a.slice(0));}
+async function getSelectedRangeBlob(){
+ if(!currentAudioBlob)throw new Error("Upload or record the full song first.");
+ const start=Number(editStart.value),end=Number(editEnd.value),duration=audioPreview.duration;
+ if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||end>duration)
+  throw new Error("Set a valid Start and End within the full recording.");
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error("Web Audio is not supported in this browser.");
+ const ctx=new AC();
+ try{
+  const original=await decodeAudioBlob(currentAudioBlob,ctx);
+  const from=Math.floor(start*original.sampleRate),to=Math.min(original.length,Math.floor(end*original.sampleRate));
+  if(to<=from)throw new Error("The selected section is too short.");
+  const clip=ctx.createBuffer(original.numberOfChannels,to-from,original.sampleRate);
+  for(let ch=0;ch<original.numberOfChannels;ch++)clip.getChannelData(ch).set(original.getChannelData(ch).subarray(from,to));
+  return audioBufferToWav(clip);
+ }finally{if(ctx.state!=="closed")await ctx.close();}
+}
 
-applyReplacement.addEventListener("click",async function(){
- if(!currentAudioBlob||!replacementBlob){editorStatus.textContent="Please record the corrected line first.";return;}
+// IndexedDB track library: keeps saved tracks on this browser/device after refresh.
+const DB_NAME="YourStudioVocalTracks";
+const DB_VERSION=1;
+const STORE_NAME="tracks";
+function openTrackDB(){
+ return new Promise((resolve,reject)=>{
+  if(!("indexedDB" in window)){reject(new Error("This browser does not support local track storage."));return;}
+  const request=indexedDB.open(DB_NAME,DB_VERSION);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(STORE_NAME))db.createObjectStore(STORE_NAME,{keyPath:"id"});};
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error||new Error("Could not open the local track library."));
+ });
+}
+async function trackDBAction(mode,record){
+ const db=await openTrackDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(STORE_NAME,mode==="getAll"?"readonly":"readwrite");
+  const store=tx.objectStore(STORE_NAME);
+  let request;
+  if(mode==="getAll")request=store.getAll();
+  else if(mode==="put")request=store.put(record);
+  else if(mode==="delete")request=store.delete(record);
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error||new Error("Track storage action failed."));
+  tx.oncomplete=()=>db.close();
+  tx.onerror=()=>{db.close();reject(tx.error||new Error("Track storage transaction failed."));};
+  tx.onabort=()=>{db.close();reject(tx.error||new Error("Track storage transaction was cancelled."));};
+ });
+}
+const trackList=document.getElementById("trackList");
+const trackManagerStatus=document.getElementById("trackManagerStatus");
+const trackNameInput=document.getElementById("trackName");
+function safeText(element,value){element.textContent=value;}
+function formatTrackDate(value){try{return new Date(value).toLocaleString();}catch(e){return "Saved track";}}
+function downloadBlob(blob,filename){
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+async function refreshTrackList(){
+ trackList.innerHTML='<div class="empty-tracks">Loading saved vocal tracks...</div>';
+ try{
+  const tracks=await trackDBAction("getAll");
+  tracks.sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  trackList.replaceChildren();
+  if(!tracks.length){
+   const empty=document.createElement("div");empty.className="empty-tracks";
+   empty.textContent="No vocal lines saved yet. Select a section above and press Save Selected Line to Manager.";
+   trackList.appendChild(empty);
+  }
+  tracks.forEach(track=>{
+   const card=document.createElement("div");card.className="track-card";
+   const title=document.createElement("div");title.className="track-title";title.textContent=track.name||"Untitled vocal line";
+   const meta=document.createElement("div");meta.className="track-meta";
+   meta.textContent=(Number(track.duration)||0).toFixed(2)+" seconds • "+formatTrackDate(track.createdAt);
+   const player=document.createElement("audio");player.controls=true;player.preload="none";
+   const url=URL.createObjectURL(track.blob);player.src=url;
+   player.addEventListener("emptied",()=>URL.revokeObjectURL(url),{once:true});
+   const actions=document.createElement("div");actions.className="track-actions";
+   const use=document.createElement("button");use.textContent="↪ Use in Editor";
+   use.addEventListener("click",()=>{
+    replacementBlob=track.blob;applyReplacement.disabled=false;
+    editorStatus.textContent='"'+(track.name||"Saved line")+'" loaded as the correction. Set the target Start and End above, then press Replace Selected Line.';
+    document.getElementById("vocalEditor").scrollIntoView({behavior:"smooth",block:"start"});
+   });
+   const save=document.createElement("button");save.textContent="💾 Download";
+   save.addEventListener("click",()=>downloadBlob(track.blob,(track.name||"vocal-line").replace(/[^\w\- ]/g,"").trim().replace(/\s+/g,"-")+".wav"));
+   const rename=document.createElement("button");rename.className="secondary";rename.textContent="✏️ Rename";
+   rename.addEventListener("click",async()=>{
+    const next=prompt("Enter a new name for this vocal line:",track.name||"Vocal line");
+    if(next===null)return;const clean=next.trim();
+    if(!clean){alert("Please enter a name.");return;}
+    try{track.name=clean.slice(0,70);await trackDBAction("put",track);await refreshTrackList();trackManagerStatus.textContent="Track renamed successfully.";}
+    catch(error){trackManagerStatus.textContent="Rename failed: "+error.message;}
+   });
+   const del=document.createElement("button");del.className="danger";del.textContent="🗑 Delete";
+   del.addEventListener("click",async()=>{
+    if(!confirm('Delete "'+(track.name||"this track")+'" from the Vocal Track Manager?'))return;
+    try{await trackDBAction("delete",track.id);await refreshTrackList();trackManagerStatus.textContent="Track deleted.";}
+    catch(error){trackManagerStatus.textContent="Delete failed: "+error.message;}
+   });
+   actions.append(use,save,rename,del);card.append(title,meta,player,actions);trackList.appendChild(card);
+  });
+  trackManagerStatus.textContent=tracks.length+" saved vocal track(s) in this browser.";
+ }catch(error){
+  trackList.replaceChildren();const msg=document.createElement("div");msg.className="empty-tracks";msg.textContent="Track library unavailable: "+error.message;trackList.appendChild(msg);
+  trackManagerStatus.textContent="Could not load local track library.";
+ }
+}
+document.getElementById("refreshTracks").addEventListener("click",refreshTrackList);
+document.getElementById("saveSelectedTrack").addEventListener("click",async()=>{
+ const button=document.getElementById("saveSelectedTrack");button.disabled=true;
+ try{
+  const start=Number(editStart.value),end=Number(editEnd.value);
+  const blob=await getSelectedRangeBlob();
+  const defaultName="Vocal Line "+(Date.now().toString().slice(-5));
+  const name=(trackNameInput.value.trim()||defaultName).slice(0,70);
+  await trackDBAction("put",{id:"track-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),name,blob,duration:end-start,createdAt:Date.now()});
+  trackNameInput.value="";
+  trackManagerStatus.textContent='"'+name+'" saved to your Vocal Track Manager.';
+  editorStatus.textContent="Selected line saved separately. Your full recording has not been changed.";
+  await refreshTrackList();
+ }catch(error){editorStatus.textContent="Could not save selected line: "+error.message;}
+ finally{button.disabled=!currentAudioBlob;}
+});
+
+replacementButton.addEventListener("click",async()=>{
+ try{
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error("This browser does not support microphone recording.");
+  replacementStream=await navigator.mediaDevices.getUserMedia({audio:true});replacementChunks=[];replacementBlob=null;
+  replacementRecorder=new MediaRecorder(replacementStream);
+  replacementRecorder.ondataavailable=e=>{if(e.data.size)replacementChunks.push(e.data);};
+  replacementRecorder.onstop=()=>{
+   replacementBlob=new Blob(replacementChunks,{type:replacementRecorder.mimeType||"audio/webm"});
+   replacementStream?.getTracks().forEach(t=>t.stop());replacementStream=null;
+   stopReplacement.disabled=true;replacementButton.disabled=false;applyReplacement.disabled=!replacementBlob;
+   editorStatus.textContent="Corrected line recorded. Press Replace Selected Line when ready.";
+  };
+  replacementRecorder.start();replacementButton.disabled=true;stopReplacement.disabled=false;applyReplacement.disabled=true;
+  editorStatus.textContent="Recording the corrected line now...";
+ }catch(error){
+  editorStatus.textContent="Could not record corrected line: "+error.message;
+  replacementStream?.getTracks().forEach(t=>t.stop());replacementStream=null;
+  replacementButton.disabled=!currentAudioBlob;stopReplacement.disabled=true;
+ }
+});
+stopReplacement.addEventListener("click",()=>{if(replacementRecorder&&replacementRecorder.state==="recording")replacementRecorder.stop();});
+
+applyReplacement.addEventListener("click",async()=>{
+ if(!currentAudioBlob||!replacementBlob){editorStatus.textContent="Please record or load a corrected line first.";return;}
  const start=Number(editStart.value),end=Number(editEnd.value),duration=audioPreview.duration;
  if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||end>duration){
   editorStatus.textContent="Please set a valid Start and End within the original recording.";return;
@@ -253,17 +385,14 @@ applyReplacement.addEventListener("click",async function(){
  let ctx=null;
  try{
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error("Web Audio is not supported in this browser.");
-  ctx=new AC();
-  const original=await decodeAudioBlob(currentAudioBlob,ctx);
-  const corrected=await decodeAudioBlob(replacementBlob,ctx);
+  ctx=new AC();const original=await decodeAudioBlob(currentAudioBlob,ctx),corrected=await decodeAudioBlob(replacementBlob,ctx);
   const rate=original.sampleRate,startFrame=Math.floor(start*rate),endFrame=Math.floor(end*rate);
   const insertFrames=Math.ceil(corrected.length*rate/corrected.sampleRate);
   const outputFrames=startFrame+insertFrames+(original.length-endFrame);
   const count=Math.max(1,Math.min(2,Math.max(original.numberOfChannels,corrected.numberOfChannels)));
   const output=ctx.createBuffer(count,outputFrames,rate);
   for(let ch=0;ch<count;ch++){
-   const out=output.getChannelData(ch);
-   const old=original.getChannelData(Math.min(ch,original.numberOfChannels-1));
+   const out=output.getChannelData(ch),old=original.getChannelData(Math.min(ch,original.numberOfChannels-1));
    const fresh=corrected.getChannelData(Math.min(ch,corrected.numberOfChannels-1));
    out.set(old.subarray(0,startFrame),0);
    for(let i=0;i<insertFrames;i++){
@@ -272,67 +401,57 @@ applyReplacement.addEventListener("click",async function(){
    }
    out.set(old.subarray(endFrame),startFrame+insertFrames);
   }
-  showAudio(audioBufferToWav(output));
-  audioFile.value="";replacementBlob=null;applyReplacement.disabled=true;
+  showAudio(audioBufferToWav(output));audioFile.value="";replacementBlob=null;applyReplacement.disabled=true;
   editorStatus.textContent="Selected line replaced. The rest of your recording has been preserved. Listen and save your edited WAV file.";
- }catch(error){
-  console.error("Vocal edit error:",error);
-  editorStatus.textContent="Could not replace this section: "+error.message;
-  applyReplacement.disabled=!replacementBlob;
- }finally{if(ctx&&ctx.state!=="closed")await ctx.close();}
+ }catch(error){console.error("Vocal edit error:",error);editorStatus.textContent="Could not replace this section: "+error.message;applyReplacement.disabled=!replacementBlob;}
+ finally{if(ctx&&ctx.state!=="closed")await ctx.close();}
 });
-saveRecording.addEventListener("click",function(){
+saveRecording.addEventListener("click",()=>{
  if(!currentAudioBlob)return;
- const url=URL.createObjectURL(currentAudioBlob),a=document.createElement("a");
- a.href=url;a.download=currentAudioBlob.type==="audio/wav"?"your-studio-edited-recording.wav":"your-studio-recording.webm";
- document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
- editorStatus.textContent="Your recording download has started.";
+ downloadBlob(currentAudioBlob,currentAudioBlob.type==="audio/wav"?"your-studio-edited-recording.wav":"your-studio-recording.webm");
+ editorStatus.textContent="Your full recording download has started.";
 });
-deleteRecording.addEventListener("click",function(){
- if(!currentAudioBlob||!confirm("Delete this recording? This cannot be undone."))return;
+deleteRecording.addEventListener("click",()=>{
+ if(!currentAudioBlob||!confirm("Delete this full recording? Saved tracks in the manager will remain."))return;
  audioPreview.pause();audioPreview.removeAttribute("src");audioPreview.load();audioPreview.hidden=true;
  if(audioURL){URL.revokeObjectURL(audioURL);audioURL=null;}
  currentAudioBlob=null;replacementBlob=null;audioFile.value="";
  editStart.value="0";editEnd.value="0";analysisResults.textContent="";
  analysisStatus.textContent="Upload or record your singing to begin analysis.";
- recordingStatus.textContent="Recording deleted. Ready for a new recording.";
- editorStatus.textContent="Recording deleted.";setEditorReady(false);
- applyReplacement.disabled=true;stopReplacement.disabled=true;recordReplacement.disabled=true;
+ recordingStatus.textContent="Full recording deleted. Saved manager tracks remain.";
+ editorStatus.textContent="Full recording deleted.";setEditorReady(false);
+ applyReplacement.disabled=true;stopReplacement.disabled=true;replacementButton.disabled=true;
 });
 
-analyseButton.addEventListener("click",async function(){
+analyseButton.addEventListener("click",async()=>{
  if(!currentAudioBlob){analysisStatus.textContent="Please upload or record your singing first.";return;}
  if(typeof window.analyseVoice!=="function"){analysisStatus.textContent="Analysis engine not found. Please check voice-analysis-engine.js.";return;}
  analyseButton.disabled=true;analysisResults.textContent="";analysisStatus.textContent="🎧 Analysing your voice... Please wait.";
  try{
   const result=await window.analyseVoice(currentAudioBlob);
   if(!result)throw new Error("The analysis engine could not analyse this recording.");
-  const noteNames=[...new Set(result.notes.map(item=>item.name))];
-  analysisResults.textContent=[
-   "🎼 VOICE ANALYSIS SUMMARY","",
-   "Duration: "+result.duration.toFixed(1)+" seconds","",
-   "Estimated Key: "+result.key,"",
+  const noteNames=[...new Set((result.notes||[]).map(item=>item.name))];
+  analysisResults.textContent=["🎼 VOICE ANALYSIS SUMMARY","",
+   "Duration: "+Number(result.duration||0).toFixed(1)+" seconds","",
+   "Estimated Key: "+(result.key||"Not detected"),"",
    "Estimated Tempo: "+(result.tempo?result.tempo+" BPM":"Not detected"),"",
-   "Detected Note Events: "+result.notes.length,"",
+   "Detected Note Events: "+((result.notes||[]).length),"",
    "Different Notes: "+noteNames.join(", "),"",
-   "Detected Pauses: "+result.pauses.length,"",
-   "The detailed report is displayed above."
+   "Detected Pauses: "+((result.pauses||[]).length)
   ].join("\n");
-  window.lastVoiceAnalysis=result;
-  analysisStatus.textContent="VOICE ANALYSIS COMPLETE";
+  window.lastVoiceAnalysis=result;analysisStatus.textContent="VOICE ANALYSIS COMPLETE";
  }catch(error){console.error("Voice Analysis Error:",error);analysisStatus.textContent="Analysis Error: "+error.message;}
  finally{analyseButton.disabled=false;}
 });
-
-document.getElementById("generateButton").addEventListener("click",function(){
- const style=document.getElementById("musicStyle").value;
- const mood=document.getElementById("musicMood").value;
+document.getElementById("generateButton").addEventListener("click",()=>{
+ const style=document.getElementById("musicStyle").value,mood=document.getElementById("musicMood").value;
  const instruments=Array.from(document.querySelectorAll(".instrument input:checked")).map(i=>i.value);
  const status=document.getElementById("generationStatus");
  if(!instruments.length){status.textContent="Please select at least one musical instrument.";return;}
  status.textContent="Your arrangement preferences are ready. Style: "+style+" | Mood: "+mood+" | Instruments: "+instruments.join(", ")+". Actual music generation requires a music generation engine.";
 });
 setEditorReady(false);
+refreshTrackList();
 </script>
 <script src="voice-analysis-engine.js"></script>
 </body>
