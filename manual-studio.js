@@ -449,9 +449,9 @@ function playPiano(index, duration) {
     const midi = notes[index % notes.length] + 12;
 
     // Natural variation in piano touch
-    const velocityPattern = [
-        58, 68, 76, 88, 96, 82, 72
-    ];
+        const velocityPattern = [
+    76, 88, 98, 110, 116, 102, 90
+];
 
     const velocity =
         velocityPattern[index % velocityPattern.length];
