@@ -7,7 +7,9 @@
 <title>AI Studio - Your Studio</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 body {
     margin: 0;
@@ -27,8 +29,14 @@ header {
     padding: 20px 10px;
 }
 
-h1 { color: #173f35; margin-bottom: 8px; }
-.subtitle { color: #666; }
+h1 {
+    color: #173f35;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #666;
+}
 
 .back {
     display: inline-block;
@@ -46,10 +54,18 @@ h1 { color: #173f35; margin-bottom: 8px; }
     box-shadow: 0 3px 12px rgba(0,0,0,0.07);
 }
 
-h2 { color: #245c4b; margin-top: 0; }
-p { line-height: 1.6; }
+h2 {
+    color: #245c4b;
+    margin-top: 0;
+}
 
-button, select, input { font-size: 16px; }
+p {
+    line-height: 1.6;
+}
+
+button, select, input {
+    font-size: 16px;
+}
 
 button {
     background: #245c4b;
@@ -61,8 +77,14 @@ button {
     cursor: pointer;
 }
 
-button:hover { background: #173f35; }
-button:disabled { opacity: 0.5; cursor: not-allowed; }
+button:hover {
+    background: #173f35;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
 
 select, input[type="file"] {
     width: 100%;
@@ -86,7 +108,9 @@ select, input[type="file"] {
     border-radius: 8px;
 }
 
-.instrument input { margin-right: 7px; }
+.instrument input {
+    margin-right: 7px;
+}
 
 .status {
     background: #f8f5ed;
@@ -96,6 +120,7 @@ select, input[type="file"] {
     color: #245c4b;
     line-height: 1.6;
     overflow-wrap: anywhere;
+    white-space: pre-wrap;
 }
 
 .result-box {
@@ -104,6 +129,7 @@ select, input[type="file"] {
     border-radius: 10px;
     margin-top: 12px;
     line-height: 1.8;
+    overflow-wrap: anywhere;
 }
 
 .result-box h3 {
@@ -126,9 +152,12 @@ footer {
 </head>
 
 <body>
+
 <div class="container">
 
-<a class="back" href="index.html">← Back to Your Studio</a>
+<a class="back" href="index.html">
+← Back to Your Studio
+</a>
 
 <header>
     <h1>✨ AI Studio</h1>
@@ -137,27 +166,48 @@ footer {
     </p>
 </header>
 
+<!-- YOUR SINGING -->
+
 <section class="section">
+
 <h2>🎤 Your Singing</h2>
 
-<p>Upload a recording of your singing for musical analysis.</p>
+<p>
+Upload a recording of your singing for musical analysis.
+</p>
 
-<label for="audioFile"><strong>Select Your Audio Recording</strong></label>
-<input type="file" id="audioFile" accept="audio/*">
+<label for="audioFile">
+<strong>Select Your Audio Recording</strong>
+</label>
+
+<input
+    type="file"
+    id="audioFile"
+    accept="audio/*"
+>
 
 <p>Or record your singing directly.</p>
 
-<button id="startRecording">🎙 Start Recording</button>
-<button id="stopRecording" disabled>■ Stop Recording</button>
+<button id="startRecording">
+🎙 Start Recording
+</button>
+
+<button id="stopRecording" disabled>
+■ Stop Recording
+</button>
 
 <div id="recordingStatus" class="status">
-    Ready to record your voice.
+Ready to record your voice.
 </div>
 
 <audio id="audioPreview" controls hidden></audio>
+
 </section>
 
+<!-- AI MUSIC ANALYSIS -->
+
 <section class="section">
+
 <h2>🎼 AI Music Analysis</h2>
 
 <p>Analysis will estimate:</p>
@@ -167,22 +217,32 @@ footer {
     <li>Musical key and scale</li>
     <li>Tempo and rhythm</li>
     <li>Voice pitch</li>
-    <li>Most frequently detected notes</li>
+    <li>Detected note sequence</li>
+    <li>Musical pauses</li>
 </ul>
 
-<button id="analyseButton">✨ Analyse My Singing</button>
+<button id="analyseButton">
+✨ Analyse My Singing
+</button>
 
 <div id="analysisStatus" class="status">
-    Upload or record your singing to begin analysis.
+Upload or record your singing to begin analysis.
 </div>
 
 <div id="analysisResults"></div>
+
 </section>
 
+<!-- MUSICAL ARRANGEMENT -->
+
 <section class="section">
+
 <h2>🎹 Create Your Musical Band</h2>
 
-<label for="musicStyle"><strong>Choose Music Style</strong></label>
+<label for="musicStyle">
+<strong>Choose Music Style</strong>
+</label>
+
 <select id="musicStyle">
     <option value="folk">Folk Music</option>
     <option value="sindhi-folk">Sindhi Folk</option>
@@ -194,7 +254,10 @@ footer {
     <option value="romantic">Romantic Music</option>
 </select>
 
-<label for="musicMood"><strong>Choose Musical Mood</strong></label>
+<label for="musicMood">
+<strong>Choose Musical Mood</strong>
+</label>
+
 <select id="musicMood">
     <option value="emotional">Emotional</option>
     <option value="romantic">Romantic</option>
@@ -205,56 +268,80 @@ footer {
     <option value="joyful">Joyful</option>
 </select>
 
-<p><strong>Select instruments for your arrangement:</strong></p>
+<p>
+<strong>Select instruments for your arrangement:</strong>
+</p>
 
 <div class="instrument-grid">
+
     <label class="instrument">
-        <input type="checkbox" value="drums" checked> 🥁 Drums
+        <input type="checkbox" value="drums" checked>
+        🥁 Drums
     </label>
+
     <label class="instrument">
-        <input type="checkbox" value="tabla" checked> 🪘 Tabla
+        <input type="checkbox" value="tabla" checked>
+        🪘 Tabla
     </label>
+
     <label class="instrument">
-        <input type="checkbox" value="piano"> 🎹 Piano
+        <input type="checkbox" value="piano">
+        🎹 Piano
     </label>
+
     <label class="instrument">
-        <input type="checkbox" value="guitar"> 🎸 Guitar
+        <input type="checkbox" value="guitar">
+        🎸 Guitar
     </label>
+
     <label class="instrument">
-        <input type="checkbox" value="flute"> 🪈 Flute
+        <input type="checkbox" value="flute">
+        🪈 Flute
     </label>
+
     <label class="instrument">
-        <input type="checkbox" value="strings"> 🎻 Strings / Pad
+        <input type="checkbox" value="strings">
+        🎻 Strings / Pad
     </label>
+
     <label class="instrument">
-        <input type="checkbox" value="harmonium"> 🎶 Harmonium
+        <input type="checkbox" value="harmonium">
+        🎶 Harmonium
     </label>
+
     <label class="instrument">
-        <input type="checkbox" value="bass"> 🎵 Bass
+        <input type="checkbox" value="bass">
+        🎵 Bass
     </label>
+
 </div>
 
 <button id="generateButton">
-    ✨ Generate Musical Arrangement
+✨ Generate Musical Arrangement
 </button>
 
 <div id="generationStatus" class="status">
-    Your AI music studio is ready.
+Your AI music studio is ready.
 </div>
+
 </section>
 
+<!-- GENERATED MUSIC -->
+
 <section class="section">
+
 <h2>🎧 Your Generated Music</h2>
 
 <p id="outputMessage">
-    Your generated musical arrangement will appear here.
+Your generated musical arrangement will appear here.
 </p>
 
 <div id="generatedAudio"></div>
 
 <p class="status">
-    AI music generation connection coming soon.
+AI music generation connection coming soon.
 </p>
+
 </section>
 
 <footer>
@@ -264,6 +351,8 @@ footer {
 
 </div>
 
+<!-- ORIGINAL STUDIO CONTROLS -->
+
 <script>
 
 // ======================================
@@ -272,10 +361,24 @@ footer {
 
 const audioFile = document.getElementById("audioFile");
 const audioPreview = document.getElementById("audioPreview");
-const recordingStatus = document.getElementById("recordingStatus");
 
-const startButton = document.getElementById("startRecording");
-const stopButton = document.getElementById("stopRecording");
+const recordingStatus =
+    document.getElementById("recordingStatus");
+
+const startButton =
+    document.getElementById("startRecording");
+
+const stopButton =
+    document.getElementById("stopRecording");
+
+const analyseButton =
+    document.getElementById("analyseButton");
+
+const analysisStatus =
+    document.getElementById("analysisStatus");
+
+const analysisResults =
+    document.getElementById("analysisResults");
 
 let audioURL = null;
 let currentAudioBlob = null;
@@ -283,7 +386,10 @@ let mediaRecorder = null;
 let audioChunks = [];
 let microphoneStream = null;
 
+// Display uploaded or recorded audio
+
 function showAudio(blob) {
+
     currentAudioBlob = blob;
 
     if (audioURL) {
@@ -291,21 +397,32 @@ function showAudio(blob) {
     }
 
     audioURL = URL.createObjectURL(blob);
+
     audioPreview.src = audioURL;
     audioPreview.hidden = false;
 
     recordingStatus.textContent =
         "Your recording is ready. You can listen below.";
+
+    analysisStatus.textContent =
+        "Audio ready. Press Analyse My Singing.";
+
+    analysisResults.textContent = "";
 }
 
+// Upload audio
+
 audioFile.addEventListener("change", function() {
+
     const file = this.files[0];
+
     if (!file) return;
 
     showAudio(file);
 
     recordingStatus.textContent =
         "Audio uploaded successfully: " + file.name;
+
 });
 
 // ======================================
@@ -313,38 +430,58 @@ audioFile.addEventListener("change", function() {
 // ======================================
 
 startButton.addEventListener("click", async function() {
+
     try {
-        if (!navigator.mediaDevices ||
+
+        if (
+            !navigator.mediaDevices ||
             !navigator.mediaDevices.getUserMedia ||
-            !window.MediaRecorder) {
+            !window.MediaRecorder
+        ) {
 
             recordingStatus.textContent =
                 "Your browser does not support audio recording.";
+
             return;
         }
 
         microphoneStream =
-            await navigator.mediaDevices.getUserMedia({ audio: true });
+            await navigator.mediaDevices.getUserMedia({
+                audio: true
+            });
 
         audioChunks = [];
 
         mediaRecorder = new MediaRecorder(microphoneStream);
 
         mediaRecorder.ondataavailable = function(event) {
+
             if (event.data.size > 0) {
                 audioChunks.push(event.data);
             }
+
         };
 
         mediaRecorder.onstop = function() {
+
             const blob = new Blob(audioChunks, {
                 type: mediaRecorder.mimeType || "audio/webm"
             });
 
             showAudio(blob);
 
-            microphoneStream.getTracks().forEach(track => track.stop());
-            microphoneStream = null;
+            if (microphoneStream) {
+
+                microphoneStream.getTracks().forEach(
+                    track => track.stop()
+                );
+
+                microphoneStream = null;
+            }
+
+            startButton.disabled = false;
+            stopButton.disabled = true;
+
         };
 
         mediaRecorder.start();
@@ -356,567 +493,174 @@ startButton.addEventListener("click", async function() {
             "Recording your singing...";
 
     } catch (error) {
+
         recordingStatus.textContent =
             "Microphone access failed. Please allow microphone permission.";
+
+        startButton.disabled = false;
+        stopButton.disabled = true;
+
     }
+
 });
 
+// Stop recording
+
 stopButton.addEventListener("click", function() {
-    if (mediaRecorder && mediaRecorder.state === "recording") {
+
+    if (
+        mediaRecorder &&
+        mediaRecorder.state === "recording"
+    ) {
         mediaRecorder.stop();
     }
 
     startButton.disabled = false;
     stopButton.disabled = true;
+
 });
 
 // ======================================
-// MUSICAL NOTE DETECTION
+// AI VOICE ANALYSIS CONNECTION
 // ======================================
-
-const noteNames = [
-    "C", "C#", "D", "D#", "E", "F",
-    "F#", "G", "G#", "A", "A#", "B"
-];
-
-function frequencyToNote(frequency) {
-    const midi = Math.round(
-        69 + 12 * Math.log2(frequency / 440)
-    );
-
-    const noteIndex = ((midi % 12) + 12) % 12;
-    const octave = Math.floor(midi / 12) - 1;
-
-    const cents = Math.round(
-        1200 * Math.log2(
-            frequency / (440 * Math.pow(2, (midi - 69) / 12))
-        )
-    );
-
-    return {
-        name: noteNames[noteIndex],
-        octave: octave,
-        midi: midi,
-        cents: cents,
-        frequency: frequency
-    };
-}
-
-// YIN-style pitch detection
-function detectPitch(buffer, sampleRate) {
-    const size = buffer.length;
-    const half = Math.floor(size / 2);
-
-    let energy = 0;
-
-    for (let i = 0; i < size; i++) {
-        energy += buffer[i] * buffer[i];
-    }
-
-    const rms = Math.sqrt(energy / size);
-
-    if (rms < 0.008) return null;
-
-    const minLag = Math.max(2, Math.floor(sampleRate / 900));
-    const maxLag = Math.min(
-        half - 1,
-        Math.floor(sampleRate / 65)
-    );
-
-    const difference = new Float32Array(maxLag + 1);
-
-    for (let tau = minLag; tau <= maxLag; tau++) {
-        let sum = 0;
-
-        for (let i = 0; i < half; i++) {
-            const delta = buffer[i] - buffer[i + tau];
-            sum += delta * delta;
-        }
-
-        difference[tau] = sum;
-    }
-
-    let runningSum = 0;
-    const normalized = new Float32Array(maxLag + 1);
-
-    for (let tau = minLag; tau <= maxLag; tau++) {
-        runningSum += difference[tau];
-
-        normalized[tau] = runningSum === 0
-            ? 1
-            : difference[tau] * (tau - minLag + 1) / runningSum;
-    }
-
-    let bestLag = -1;
-
-    for (let tau = minLag; tau <= maxLag; tau++) {
-        if (normalized[tau] < 0.15) {
-            while (
-                tau + 1 <= maxLag &&
-                normalized[tau + 1] < normalized[tau]
-            ) {
-                tau++;
-            }
-
-            bestLag = tau;
-            break;
-        }
-    }
-
-    if (bestLag === -1) {
-        let bestValue = Infinity;
-
-        for (let tau = minLag; tau <= maxLag; tau++) {
-            if (normalized[tau] < bestValue) {
-                bestValue = normalized[tau];
-                bestLag = tau;
-            }
-        }
-
-        if (bestValue > 0.35) return null;
-    }
-
-    // Refine lag using neighbouring values
-    if (bestLag > minLag && bestLag < maxLag) {
-        const left = normalized[bestLag - 1];
-        const center = normalized[bestLag];
-        const right = normalized[bestLag + 1];
-
-        const denominator = left - 2 * center + right;
-
-        if (denominator !== 0) {
-            bestLag += 0.5 * (left - right) / denominator;
-        }
-    }
-
-    const frequency = sampleRate / bestLag;
-
-    if (frequency < 65 || frequency > 900) return null;
-
-    return {
-        frequency: frequency,
-        confidence: Math.max(0, 1 - normalized[Math.round(bestLag)])
-    };
-}
-
-// ======================================
-// DOWNSAMPLE AUDIO
-// ======================================
-
-function downsampleAudio(input, originalRate, targetRate) {
-    const factor = Math.max(
-        1,
-        Math.floor(originalRate / targetRate)
-    );
-
-    const outputLength = Math.floor(input.length / factor);
-    const output = new Float32Array(outputLength);
-
-    for (let i = 0; i < outputLength; i++) {
-        let sum = 0;
-
-        for (let j = 0; j < factor; j++) {
-            sum += input[i * factor + j];
-        }
-
-        output[i] = sum / factor;
-    }
-
-    return {
-        data: output,
-        sampleRate: originalRate / factor
-    };
-}
-
-// ======================================
-// MUSICAL KEY ESTIMATION
-// ======================================
-
-function getMusicalKey(chroma) {
-    const majorProfile = [
-        6.35, 2.23, 3.48, 2.33, 4.38, 4.09,
-        2.52, 5.19, 2.39, 3.66, 2.29, 2.88
-    ];
-
-    const minorProfile = [
-        6.33, 2.68, 3.52, 5.38, 2.60, 3.53,
-        2.54, 4.75, 3.98, 2.69, 3.34, 3.17
-    ];
-
-    function correlation(a, b) {
-        const meanA = a.reduce((x, y) => x + y, 0) / 12;
-        const meanB = b.reduce((x, y) => x + y, 0) / 12;
-
-        let numerator = 0;
-        let sumA = 0;
-        let sumB = 0;
-
-        for (let i = 0; i < 12; i++) {
-            const x = a[i] - meanA;
-            const y = b[i] - meanB;
-
-            numerator += x * y;
-            sumA += x * x;
-            sumB += y * y;
-        }
-
-        return numerator / Math.sqrt(sumA * sumB || 1);
-    }
-
-    let best = {
-        score: -Infinity,
-        name: "Unknown",
-        type: ""
-    };
-
-    for (let shift = 0; shift < 12; shift++) {
-        const rotated = chroma.map(
-            (_, i) => chroma[(i + shift) % 12]
-        );
-
-        const majorScore = correlation(rotated, majorProfile);
-        const minorScore = correlation(rotated, minorProfile);
-
-        if (majorScore > best.score) {
-            best = {
-                score: majorScore,
-                name: noteNames[shift],
-                type: "Major"
-            };
-        }
-
-        if (minorScore > best.score) {
-            best = {
-                score: minorScore,
-                name: noteNames[shift],
-                type: "Minor"
-            };
-        }
-    }
-
-    return best;
-}
-
-// ======================================
-// TEMPO ESTIMATION
-// ======================================
-
-function estimateTempo(energy, frameSeconds) {
-    if (energy.length < 12) return null;
-
-    const minBpm = 55;
-    const maxBpm = 200;
-
-    let bestBpm = null;
-    let bestScore = -Infinity;
-
-    for (let bpm = minBpm; bpm <= maxBpm; bpm++) {
-        const lag = Math.round(60 / bpm / frameSeconds);
-
-        if (lag < 1 || lag >= energy.length) continue;
-
-        let score = 0;
-        let count = 0;
-
-        for (let i = lag; i < energy.length; i++) {
-            score += energy[i] * energy[i - lag];
-            count++;
-        }
-
-        score /= count || 1;
-
-        if (score > bestScore) {
-            bestScore = score;
-            bestBpm = bpm;
-        }
-    }
-
-    return bestBpm;
-}
-
-// ======================================
-// FULL AUDIO ANALYSIS
-// ======================================
-
-async function analyseVoice(blob) {
-    const AudioContextClass =
-        window.AudioContext || window.webkitAudioContext;
-
-    if (!AudioContextClass) {
-        throw new Error("Web Audio API is not supported in this browser.");
-    }
-
-    const context = new AudioContextClass();
-
-    try {
-        const arrayBuffer = await blob.arrayBuffer();
-
-        const audioBuffer = await context.decodeAudioData(arrayBuffer);
-
-        const duration = audioBuffer.duration;
-
-        if (duration < 1) {
-            throw new Error("Recording is too short. Please record at least a few seconds.");
-        }
-
-        const channelData = [];
-
-        for (let channel = 0; channel < audioBuffer.numberOfChannels; channel++) {
-            channelData.push(audioBuffer.getChannelData(channel));
-        }
-
-        const mono = new Float32Array(audioBuffer.length);
-
-        for (let i = 0; i < mono.length; i++) {
-            let sum = 0;
-
-            for (let c = 0; c < channelData.length; c++) {
-                sum += channelData[c][i];
-            }
-
-            mono[i] = sum / channelData.length;
-        }
-
-        const reduced = downsampleAudio(
-            mono,
-            audioBuffer.sampleRate,
-            11025
-        );
-
-        const data = reduced.data;
-        const sampleRate = reduced.sampleRate;
-
-        const frameSize = 2048;
-        const hopSize = 2048;
-        const frameSeconds = hopSize / sampleRate;
-
-        const chroma = new Array(12).fill(0);
-        const detectedNotes = [];
-        const energyValues = [];
-
-        let pitchTotal = 0;
-        let pitchCount = 0;
-
-        const maximumFrames = Math.min(
-            Math.floor((data.length - frameSize) / hopSize),
-            Math.floor(90 / frameSeconds)
-        );
-
-        for (let frame = 0; frame < maximumFrames; frame++) {
-            const start = frame * hopSize;
-
-            const segment = data.subarray(
-                start,
-                start + frameSize
-            );
-
-            let energy = 0;
-
-            for (let i = 0; i < segment.length; i++) {
-                energy += segment[i] * segment[i];
-            }
-
-            energyValues.push(
-                Math.sqrt(energy / segment.length)
-            );
-
-            const pitch = detectPitch(segment, sampleRate);
-
-            if (!pitch) continue;
-
-            const note = frequencyToNote(pitch.frequency);
-
-            const weight = pitch.confidence;
-
-            chroma[note.midi % 12] += weight;
-
-            detectedNotes.push({
-                name: note.name + note.octave,
-                note: note.name,
-                frequency: pitch.frequency,
-                confidence: pitch.confidence,
-                cents: note.cents,
-                time: frame * frameSeconds
-            });
-
-            pitchTotal += pitch.frequency;
-            pitchCount++;
-        }
-
-        if (detectedNotes.length < 3) {
-            throw new Error(
-                "Not enough clear singing notes detected. Try a clearer recording with less background noise."
-            );
-        }
-
-        const key = getMusicalKey(chroma);
-
-        const tempo = estimateTempo(
-            energyValues,
-            frameSeconds
-        );
-
-        const averagePitch = pitchTotal / pitchCount;
-
-        const noteCounts = {};
-
-        detectedNotes.forEach(item => {
-            noteCounts[item.note] =
-                (noteCounts[item.note] || 0) + 1;
-        });
-
-        const commonNotes = Object.entries(noteCounts)
-            .sort((a, b) => b[1] - a[1])
-            .slice(0, 7);
-
-        return {
-            duration: duration,
-            notes: detectedNotes,
-            key: key,
-            tempo: tempo,
-            averagePitch: averagePitch,
-            commonNotes: commonNotes,
-            noteCount: detectedNotes.length
-        };
-
-    } finally {
-        await context.close();
-    }
-}
-
-// ======================================
-// DISPLAY ANALYSIS RESULTS
-// ======================================
-
-const analyseButton = document.getElementById("analyseButton");
-const analysisStatus = document.getElementById("analysisStatus");
-const analysisResults = document.getElementById("analysisResults");
 
 analyseButton.addEventListener("click", async function() {
+
     if (!currentAudioBlob) {
+
         analysisStatus.textContent =
             "Please upload or record your singing first.";
+
+        return;
+    }
+
+    if (typeof window.analyseVoice !== "function") {
+
+        analysisStatus.textContent =
+            "Analysis engine not found. Please check voice-analysis-engine.js.";
+
         return;
     }
 
     analyseButton.disabled = true;
-    analysisResults.innerHTML = "";
+
+    analysisResults.textContent = "";
 
     analysisStatus.textContent =
-        "Analysing your voice... Please wait.";
+        "🎧 Analysing your voice... Please wait.";
 
     try {
-        const result = await analyseVoice(currentAudioBlob);
 
-        const uniqueNotes = [
-            ...new Set(result.notes.map(item => item.name))
+        // Call the external AI analysis engine
+
+        const result = await window.analyseVoice(
+            currentAudioBlob
+        );
+
+        if (!result) {
+            throw new Error(
+                "The analysis engine could not analyse this recording."
+            );
+        }
+
+        // Build a simple summary
+
+        const noteNames = [
+            ...new Set(
+                result.notes.map(item => item.name)
+            )
         ];
 
-        const commonNotesHTML = result.commonNotes
-            .map(item => item[0] + " (" + item[1] + ")")
-            .join(", ");
+        const summary = [
+            "🎼 VOICE ANALYSIS SUMMARY",
+            "",
+            "Duration: " +
+                result.duration.toFixed(1) + " seconds",
+            "",
+            "Estimated Key: " + result.key,
+            "",
+            "Estimated Tempo: " +
+                (result.tempo
+                    ? result.tempo + " BPM"
+                    : "Not detected"),
+            "",
+            "Detected Note Events: " +
+                result.notes.length,
+            "",
+            "Different Notes: " +
+                noteNames.join(", "),
+            "",
+            "Detected Pauses: " +
+                result.pauses.length,
+            "",
+            "The detailed report is displayed above."
+        ].join("\n");
 
-        const melodyHTML = result.notes
-            .slice(0, 100)
-            .map(item => item.name)
-            .join(" → ");
+        analysisResults.textContent = summary;
 
-        const keyText = result.key.score < 0.1
-            ? "Uncertain"
-            : result.key.name + " " + result.key.type;
+        // Save latest analysis for future arrangement work
 
-        analysisStatus.textContent =
-            "Analysis completed successfully.";
-
-        analysisResults.innerHTML = `
-            <div class="result-box">
-                <h3>🎼 Musical Analysis Report</h3>
-
-                <p><strong>Duration:</strong>
-                ${result.duration.toFixed(1)} seconds</p>
-
-                <p><strong>Estimated Key:</strong>
-                ${keyText}</p>
-
-                <p><strong>Estimated Tempo:</strong>
-                ${result.tempo ? result.tempo + " BPM" : "Not enough rhythm information"}</p>
-
-                <p><strong>Average Voice Pitch:</strong>
-                ${result.averagePitch.toFixed(1)} Hz</p>
-
-                <p><strong>Detected Notes:</strong>
-                ${result.noteCount}</p>
-
-                <p><strong>Different Notes:</strong>
-                ${uniqueNotes.join(", ")}</p>
-
-                <p><strong>Most Common Notes:</strong>
-                ${commonNotesHTML}</p>
-
-                <h3>🎵 Detected Melody</h3>
-                <p>${melodyHTML}</p>
-
-                <p><small>
-                Note sequence is an estimate based on detected vocal pitch.
-                Key and tempo are approximate, not guaranteed.
-                </small></p>
-            </div>
-        `;
+        window.lastVoiceAnalysis = result;
 
     } catch (error) {
+
+        console.error("Voice Analysis Error:", error);
+
         analysisStatus.textContent =
-            "Analysis error: " + error.message;
+            "Analysis Error: " + error.message;
 
     } finally {
+
         analyseButton.disabled = false;
+
     }
+
 });
 
 // ======================================
 // MUSICAL ARRANGEMENT PREFERENCES
 // ======================================
 
-document.getElementById("generateButton").addEventListener("click", function() {
-    const style = document.getElementById("musicStyle").value;
-    const mood = document.getElementById("musicMood").value;
+document.getElementById("generateButton")
+.addEventListener("click", function() {
+
+    const style =
+        document.getElementById("musicStyle").value;
+
+    const mood =
+        document.getElementById("musicMood").value;
 
     const instruments = Array.from(
-        document.querySelectorAll(".instrument input:checked")
+        document.querySelectorAll(
+            ".instrument input:checked"
+        )
     ).map(input => input.value);
 
-    const status = document.getElementById("generationStatus");
+    const status =
+        document.getElementById("generationStatus");
 
     if (instruments.length === 0) {
+
         status.textContent =
             "Please select at least one musical instrument.";
+
         return;
     }
 
     status.textContent =
-        "Your arrangement preferences are ready. Style: " +
-        style +
-        " | Mood: " +
-        mood +
-        " | Instruments: " +
-        instruments.join(", ") +
+        "Your arrangement preferences are ready. " +
+        "Style: " + style +
+        " | Mood: " + mood +
+        " | Instruments: " + instruments.join(", ") +
         ". Actual music generation requires a music generation engine.";
-});
-    status.textContent =
-        "Your arrangement preferences are ready. Style: " +
-        style +
-        " | Mood: " +
-        mood +
-        " | Instruments: " +
-        instruments.join(", ") +
-        ". Actual music generation requires a music generation engine.";
+
 });
 
-// End of original JavaScript
 </script>
 
-<!-- AI Analysis Engine -->
-<script src="ai-analysis.js"></script>
+<!-- EXTERNAL AI ANALYSIS ENGINE -->
+
+<script src="voice-analysis-engine.js"></script>
 
 </body>
 </html>
-    
