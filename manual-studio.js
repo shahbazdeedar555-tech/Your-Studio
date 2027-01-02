@@ -435,25 +435,35 @@ async function loadSelectedInstruments(selected) {
     }
 }
 
+
 // ==========================================
-// PIANO - SINGLE NOTE MELODY
+// GRAND PIANO - NATURAL TOUCH & DYNAMICS
 // ==========================================
 
 function playPiano(index, duration) {
+
     if (!piano) return;
 
     const notes = getScaleNotes();
 
-    // Move through different musical notes
     const midi = notes[index % notes.length] + 12;
+
+    // Natural variation in piano touch
+    const velocityPattern = [
+        58, 68, 76, 88, 96, 82, 72
+    ];
+
+    const velocity =
+        velocityPattern[index % velocityPattern.length];
 
     piano.start({
         note: midiToNote(midi),
-        velocity: 90,
-        duration: duration,
+        velocity: velocity,
+        duration: duration * 1.25,
         time: audioContext.currentTime + 0.02
     });
 }
+
 
 // ==========================================
 // GUITAR CHORDS
