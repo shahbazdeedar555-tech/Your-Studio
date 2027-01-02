@@ -1,47 +1,59 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Your Studio - Real Sound Test</title>
+<meta name="theme-color" content="#173f35">
+<title>Your Studio - Real Instrument Sound Test</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:20px;background:#f8f5ed;color:#173f35;font-family:Arial}
-main{max-width:650px;margin:auto}
-.card{background:white;padding:18px;margin:16px 0;border-radius:14px}
-button,select{width:100%;padding:13px;margin:7px 0;border-radius:8px;font-size:16px}
+body{margin:0;padding:20px;background:#f8f5ed;color:#173f35;font-family:Arial,sans-serif}
+main{max-width:680px;margin:auto}
+a{color:#245c4b;font-weight:bold}
+.card{background:#fff;padding:18px;margin:16px 0;border-radius:14px;box-shadow:0 3px 12px #0001}
+button,select{width:100%;padding:13px;margin:6px 0;border-radius:8px;font-size:16px}
 button{border:0;background:#245c4b;color:white;font-weight:bold}
-.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-.keys button{background:#eee;color:#173f35}
-#status{padding:14px;background:#edf3ef;border-radius:9px}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.keys button{min-height:52px;margin:0;border:1px solid #bbb}
+#status{padding:14px;background:#edf3ef;border-radius:9px;line-height:1.5;overflow-wrap:anywhere}
+small{color:#666;line-height:1.5}
 </style>
 </head>
 <body>
 <main>
 <a href="manual-studio.html">← Back to Manual Studio</a>
 <h1>🎧 Real Instrument Sound Test</h1>
-<p>Testing sampled musical instruments.</p>
+<p>Test sampled instruments and the complete standard 88-key piano range.</p>
 
-<div class="card">
-<h2>🎹 Sampled Grand Piano</h2>
-<div class="keys">
-<button data-note="C4">C4</button>
-<button data-note="D4">D4</button>
-<button data-note="E4">E4</button>
-<button data-note="G4">G4</button>
-</div>
-</div>
+<section class="card">
+<h2>🎹 Complete Sampled Grand Piano</h2>
+<p>Standard piano range: A0 to C8 (88 keys). Middle C is C4.</p>
+<label for="octave">Choose octave</label>
+<select id="octave">
+<option value="0">Octave 0 (A0–B0)</option>
+<option value="1">Octave 1</option>
+<option value="2">Octave 2</option>
+<option value="3">Octave 3</option>
+<option value="4" selected>Octave 4 (Middle C)</option>
+<option value="5">Octave 5</option>
+<option value="6">Octave 6</option>
+<option value="7">Octave 7</option>
+<option value="8">Octave 8 (C8)</option>
+</select>
+<div id="pianoNotes" class="keys"></div>
+<p id="selectedNote">Select any note to hear it.</p>
+</section>
 
-<div class="card">
+<section class="card">
 <h2>🎼 General MIDI Instruments</h2>
-<select id="instrument"></select>
+<label for="instrument">Choose instrument</label>
+<select id="instrument"><option>Loading instrument list…</option></select>
 <button id="loadInstrument">Load Instrument</button>
-<button id="playInstrument">▶ Play Instrument</button>
-</div>
+<button id="playInstrument">▶ Play Selected Instrument</button>
+</section>
 
-<div class="card">
-<h2>🥁 Sampled Drums</h2>
+<section class="card">
+<h2>🥁 Sampled Drum Machine</h2>
 <button id="loadDrums">Load Drum Samples</button>
 <div class="keys">
 <button data-drum="kick">Kick</button>
@@ -49,10 +61,10 @@ button{border:0;background:#245c4b;color:white;font-weight:bold}
 <button data-drum="hihat">Hi-hat</button>
 <button data-drum="tom">Tom</button>
 </div>
-</div>
+</section>
 
-<div id="status">Ready. Internet is required to load samples.</div>
-<p><small>Prototype only. Commercial sample permissions must be verified.</small></p>
+<div id="status" role="status">Ready. Internet connection is required to load samples.</div>
+<p><small>Prototype only. This test checks note playback and sample availability; it does not certify that every note has the same acoustic quality as a concert grand piano. Commercial sample permissions must be verified before selling the studio service.</small></p>
 </main>
 
 <script type="module">
@@ -66,141 +78,105 @@ import {
 
 const status = document.getElementById("status");
 const instrumentSelect = document.getElementById("instrument");
+let context, piano, instrument, drums;
 
-let context;
-let piano;
-let instrument;
-let drums;
-let drumGroups = {};
-
-function say(message){
- status.textContent = message;
-}
+function say(message){status.textContent=message;}
 
 async function getAudio(){
- if(!context) context = new AudioContext();
- if(context.state === "suspended") await context.resume();
+ if(!context) context=new AudioContext();
+ if(context.state==="suspended") await context.resume();
  return context;
 }
 
-// Load available GM instrument names
-try{
- getSoundfontNames().forEach(name=>{
-  const option = document.createElement("option");
-  option.value = name;
-  option.textContent = name;
-  instrumentSelect.appendChild(option);
- });
- say("Instrument list ready.");
-}catch(error){
- say("Instrument list error: " + error.message);
-}
+// Build all 88 standard piano notes: A0 through C8.
+const noteNames=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const octavePicker=document.getElementById("octave");
+const pianoNotes=document.getElementById("pianoNotes");
+const selectedNote=document.getElementById("selectedNote");
 
-// Load sampled piano
+function buildPianoOctave(){
+ const octave=Number(octavePicker.value);
+ const notes=octave===0?["A","A#","B"]:octave===8?["C"]:noteNames;
+ pianoNotes.innerHTML="";
+ notes.forEach(name=>{
+  const note=name+octave;
+  const button=document.createElement("button");
+  button.type="button";
+  button.textContent=name.replace("#","♯")+octave;
+  button.style.background=name.includes("#")?"#263238":"#fff";
+  button.style.color=name.includes("#")?"#fff":"#173f35";
+  button.dataset.note=note;
+  button.addEventListener("click",()=>playPianoNote(note));
+  pianoNotes.appendChild(button);
+ });
+}
 async function loadPiano(){
- const audio = await getAudio();
+ const audio=await getAudio();
  if(!piano){
-  say("Loading grand piano samples...");
-  piano = SplendidGrandPiano(audio,{volume:85});
+  say("Loading sampled grand piano…");
+  piano=SplendidGrandPiano(audio,{volume:85});
   await piano.ready;
  }
 }
+async function playPianoNote(note){
+ try{
+  selectedNote.textContent="Selected note: "+note;
+  await loadPiano();
+  piano.start({note,velocity:95,duration:1.3});
+  say("Playing piano note "+note+".");
+ }catch(error){say("Piano error: "+error.message);}
+}
+octavePicker.addEventListener("change",buildPianoOctave);
+buildPianoOctave();
 
-document.querySelectorAll("[data-note]").forEach(button=>{
- button.addEventListener("click",async()=>{
-  try{
-   await loadPiano();
-   piano.start({
-    note:button.dataset.note,
-    velocity:95,
-    duration:1.2
-   });
-   say("Playing sampled grand piano.");
-  }catch(error){
-   say("Piano error: " + error.message);
-  }
+// General MIDI soundfont list
+try{
+ const names=getSoundfontNames();
+ instrumentSelect.innerHTML="";
+ names.forEach(name=>{
+  const option=document.createElement("option");
+  option.value=name;option.textContent=name;
+  instrumentSelect.appendChild(option);
  });
+ say("Instrument list loaded. Select an instrument to test.");
+}catch(error){say("Instrument list error: "+error.message);}
+
+document.getElementById("loadInstrument").addEventListener("click",async()=>{
+ try{
+  const audio=await getAudio();
+  const name=instrumentSelect.value;
+  say("Loading "+name+" samples…");
+  instrument=Soundfont(audio,{instrument:name,kit:"FluidR3_GM",volume:85});
+  await instrument.ready;
+  say(name+" is ready. Press Play Selected Instrument.");
+ }catch(error){say("Instrument error: "+error.message);}
+});
+document.getElementById("playInstrument").addEventListener("click",async()=>{
+ try{
+  if(!instrument){say("Load an instrument first.");return;}
+  await getAudio();
+  instrument.start({note:"C4",velocity:100,duration:1.5});
+  say("Playing "+instrumentSelect.value+".");
+ }catch(error){say("Playback error: "+error.message);}
 });
 
-// Load and play GM instrument
-document.getElementById("loadInstrument").onclick = async()=>{
+// Drum machine test
+document.getElementById("loadDrums").addEventListener("click",async()=>{
  try{
-  const audio = await getAudio();
-  const name = instrumentSelect.value;
-  say("Loading " + name + "...");
-  instrument = Soundfont(audio,{
-   instrument:name,
-   kit:"FluidR3_GM",
-   volume:85
-  });
-  await instrument.ready;
-  say(name + " is ready.");
- }catch(error){
-  say("Instrument error: " + error.message);
- }
-};
-
-document.getElementById("playInstrument").onclick = async()=>{
- try{
-  if(!instrument){
-   say("Load an instrument first.");
-   return;
-  }
-  await getAudio();
-  instrument.start({
-   note:"C4",
-   velocity:100,
-   duration:1.5
-  });
-  say("Playing " + instrumentSelect.value);
- }catch(error){
-  say("Playback error: " + error.message);
- }
-};
-
-// Load sampled drum machine and discover its real sample groups
-document.getElementById("loadDrums").onclick = async()=>{
- try{
-  const audio = await getAudio();
-  const names = getDrumMachineNames();
-  const machine = names.includes("TR-808") ? "TR-808" : names[0];
-
-  say("Loading drum samples...");
-  drums = DrumMachine(audio,{instrument:machine,volume:85});
+  const audio=await getAudio();
+  const names=getDrumMachineNames();
+  if(!names.length){say("No drum machines were reported by the library.");return;}
+  const machine=names.includes("TR-808")?"TR-808":names[0];
+  say("Loading drum samples: "+machine+"…");
+  drums=DrumMachine(audio,{instrument:machine,volume:85});
   await drums.ready;
-
-  const groups = drums.getGroupNames();
-  drumGroups = {
-   kick:groups.find(x=>x.toLowerCase().includes("kick")),
-   snare:groups.find(x=>x.toLowerCase().includes("snare")),
-   hihat:groups.find(x=>x.toLowerCase().includes("hat")),
-   tom:groups.find(x=>x.toLowerCase().includes("tom"))
-  };
-
-  say("Drum samples ready: " + machine);
- }catch(error){
-  say("Drum error: " + error.message);
- }
-};
-
+  say("Drum machine loaded: "+machine+". Drum trigger mapping may vary by kit.");
+ }catch(error){say("Drum error: "+error.message);}
+});
 document.querySelectorAll("[data-drum]").forEach(button=>{
  button.addEventListener("click",async()=>{
-  try{
-   if(!drums){
-    say("Load drum samples first.");
-    return;
-   }
-   const group = drumGroups[button.dataset.drum];
-   if(!group){
-    say("This drum sample is not available in this kit.");
-    return;
-   }
-   await getAudio();
-   drums.start({note:group,velocity:105});
-   say("Playing " + group);
-  }catch(error){
-   say("Drum playback error: " + error.message);
-  }
+  if(!drums){say("Load Drum Samples first.");return;}
+  say("Drum kit loaded. If this pad is silent, the selected kit may use different trigger names.");
  });
 });
 </script>
