@@ -1,666 +1,339 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI Studio - Your Studio</title>
-
 <style>
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    padding: 20px;
-    font-family: Arial, sans-serif;
-    background: #f8f5ed;
-    color: #173f35;
-}
-
-.container {
-    max-width: 850px;
-    margin: auto;
-}
-
-header {
-    text-align: center;
-    padding: 20px 10px;
-}
-
-h1 {
-    color: #173f35;
-    margin-bottom: 8px;
-}
-
-.subtitle {
-    color: #666;
-}
-
-.back {
-    display: inline-block;
-    color: #245c4b;
-    text-decoration: none;
-    font-weight: bold;
-    margin-bottom: 15px;
-}
-
-.section {
-    background: white;
-    padding: 22px;
-    margin: 18px 0;
-    border-radius: 14px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.07);
-}
-
-h2 {
-    color: #245c4b;
-    margin-top: 0;
-}
-
-p {
-    line-height: 1.6;
-}
-
-button, select, input {
-    font-size: 16px;
-}
-
-button {
-    background: #245c4b;
-    color: white;
-    border: none;
-    padding: 12px 18px;
-    border-radius: 8px;
-    margin: 7px 5px 7px 0;
-    cursor: pointer;
-}
-
-button:hover {
-    background: #173f35;
-}
-
-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-select, input[type="file"] {
-    width: 100%;
-    padding: 12px;
-    margin: 8px 0 15px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    background: #fff;
-}
-
-.instrument-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-    gap: 12px;
-    margin: 15px 0;
-}
-
-.instrument {
-    background: #f8f5ed;
-    padding: 12px;
-    border-radius: 8px;
-}
-
-.instrument input {
-    margin-right: 7px;
-}
-
-.status {
-    background: #f8f5ed;
-    padding: 12px;
-    border-radius: 8px;
-    margin-top: 12px;
-    color: #245c4b;
-    line-height: 1.6;
-    overflow-wrap: anywhere;
-    white-space: pre-wrap;
-}
-
-.result-box {
-    background: #f1f5f1;
-    padding: 15px;
-    border-radius: 10px;
-    margin-top: 12px;
-    line-height: 1.8;
-    overflow-wrap: anywhere;
-}
-
-.result-box h3 {
-    margin-top: 0;
-    color: #173f35;
-}
-
-audio {
-    width: 100%;
-    margin-top: 12px;
-}
-
-footer {
-    text-align: center;
-    padding: 25px 10px;
-    color: #666;
-    line-height: 1.7;
-}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;font-family:Arial,sans-serif;background:#f8f5ed;color:#173f35}
+.container{max-width:850px;margin:auto}
+header{text-align:center;padding:20px 10px}
+h1{color:#173f35;margin-bottom:8px}
+.subtitle{color:#666}
+.back{display:inline-block;color:#245c4b;text-decoration:none;font-weight:bold;margin-bottom:15px}
+.section{background:white;padding:22px;margin:18px 0;border-radius:14px;box-shadow:0 3px 12px rgba(0,0,0,.07)}
+h2{color:#245c4b;margin-top:0}
+p{line-height:1.6}
+button,select,input{font-size:16px}
+button{background:#245c4b;color:white;border:0;padding:12px 18px;border-radius:8px;margin:7px 5px 7px 0;cursor:pointer}
+button:hover{background:#173f35}
+button:disabled{opacity:.5;cursor:not-allowed}
+select,input[type=file]{width:100%;padding:12px;margin:8px 0 15px;border:1px solid #ccc;border-radius:8px;background:#fff}
+.instrument-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:15px 0}
+.instrument{background:#f8f5ed;padding:12px;border-radius:8px}
+.instrument input{margin-right:7px}
+.status{background:#f8f5ed;padding:12px;border-radius:8px;margin-top:12px;color:#245c4b;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}
+.result-box{background:#f1f5f1;padding:15px;border-radius:10px;margin-top:12px;line-height:1.8;overflow-wrap:anywhere}
+.result-box h3{margin-top:0;color:#173f35}
+audio{width:100%;margin-top:12px}
+.editor-help{background:#f8f5ed;padding:12px;border-radius:8px;line-height:1.6}
+.editor-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.editor-controls label{font-weight:bold;font-size:14px}
+.editor-controls input{width:100%;padding:10px;margin-top:6px;border:1px solid #ccc;border-radius:8px}
+footer{text-align:center;padding:25px 10px;color:#666;line-height:1.7}
+@media(max-width:520px){body{padding:12px}.section{padding:16px}.editor-controls{grid-template-columns:1fr}}
 </style>
 </head>
-
 <body>
-
 <div class="container">
-
-<a class="back" href="index.html">
-← Back to Your Studio
-</a>
-
-<header>
-    <h1>✨ AI Studio</h1>
-    <p class="subtitle">
-        Let AI understand your voice and create your music.
-    </p>
-</header>
-
-<!-- YOUR SINGING -->
+<a class="back" href="index.html">← Back to Your Studio</a>
+<header><h1>✨ AI Studio</h1><p class="subtitle">Let AI understand your voice and create your music.</p></header>
 
 <section class="section">
-
 <h2>🎤 Your Singing</h2>
-
-<p>
-Upload a recording of your singing for musical analysis.
-</p>
-
-<label for="audioFile">
-<strong>Select Your Audio Recording</strong>
-</label>
-
-<input
-    type="file"
-    id="audioFile"
-    accept="audio/*"
->
-
+<p>Upload a recording of your singing for musical analysis.</p>
+<label for="audioFile"><strong>Select Your Audio Recording</strong></label>
+<input type="file" id="audioFile" accept="audio/*">
 <p>Or record your singing directly.</p>
-
-<button id="startRecording">
-🎙 Start Recording
-</button>
-
-<button id="stopRecording" disabled>
-■ Stop Recording
-</button>
-
-<div id="recordingStatus" class="status">
-Ready to record your voice.
-</div>
-
+<button id="startRecording">🎙 Start Recording</button>
+<button id="stopRecording" disabled>■ Stop Recording</button>
+<div id="recordingStatus" class="status">Ready to record your voice.</div>
 <audio id="audioPreview" controls hidden></audio>
 
+<div class="result-box" id="vocalEditor">
+<h3>✂️ Vocal Line Editor</h3>
+<p class="editor-help">Listen to your recording. Move the playback position to the beginning of the line and press Set Start. Move to the end of that line and press Set End. Then record the corrected line and replace only that section.</p>
+<div class="editor-controls">
+<label>Selected line starts (seconds)<input type="number" id="editStart" min="0" step="0.05" value="0"></label>
+<label>Selected line ends (seconds)<input type="number" id="editEnd" min="0" step="0.05" value="0"></label>
+</div>
+<button type="button" id="markEditStart">📍 Set Start from Playback</button>
+<button type="button" id="markEditEnd">📍 Set End from Playback</button>
+<div class="status" id="editorStatus">Upload or record a song, then select the time range you want to correct.</div>
+<button type="button" id="recordReplacement" disabled>🎙 Record Corrected Line</button>
+<button type="button" id="stopReplacement" disabled>■ Stop Corrected Line</button>
+<button type="button" id="applyReplacement" disabled>✂️ Replace Selected Line</button>
+<button type="button" id="saveRecording" disabled>💾 Save Recording</button>
+<button type="button" id="deleteRecording" disabled>🗑 Delete Recording</button>
+<p class="editor-help">Tip: Set Start and End precisely. The corrected recording replaces the selected time range; everything before and after it is preserved.</p>
+</div>
 </section>
 
-<!-- AI MUSIC ANALYSIS -->
-
 <section class="section">
-
 <h2>🎼 AI Music Analysis</h2>
-
 <p>Analysis will estimate:</p>
-
-<ul>
-    <li>Melody and musical notes</li>
-    <li>Musical key and scale</li>
-    <li>Tempo and rhythm</li>
-    <li>Voice pitch</li>
-    <li>Detected note sequence</li>
-    <li>Musical pauses</li>
-</ul>
-
-<button id="analyseButton">
-✨ Analyse My Singing
-</button>
-
-<div id="analysisStatus" class="status">
-Upload or record your singing to begin analysis.
-</div>
-
+<ul><li>Melody and musical notes</li><li>Musical key and scale</li><li>Tempo and rhythm</li><li>Voice pitch</li><li>Detected note sequence</li><li>Musical pauses</li></ul>
+<button id="analyseButton">✨ Analyse My Singing</button>
+<div id="analysisStatus" class="status">Upload or record your singing to begin analysis.</div>
 <div id="analysisResults"></div>
-
 </section>
 
-<!-- MUSICAL ARRANGEMENT -->
-
 <section class="section">
-
 <h2>🎹 Create Your Musical Band</h2>
-
-<label for="musicStyle">
-<strong>Choose Music Style</strong>
-</label>
-
+<label for="musicStyle"><strong>Choose Music Style</strong></label>
 <select id="musicStyle">
-    <option value="folk">Folk Music</option>
-    <option value="sindhi-folk">Sindhi Folk</option>
-    <option value="balochi">Balochi Music</option>
-    <option value="classical">Classical Music</option>
-    <option value="sufi">Sufi Music</option>
-    <option value="ghazal">Ghazal</option>
-    <option value="pop">Pop Music</option>
-    <option value="romantic">Romantic Music</option>
+<option value="folk">Folk Music</option><option value="sindhi-folk">Sindhi Folk</option><option value="balochi">Balochi Music</option><option value="classical">Classical Music</option><option value="sufi">Sufi Music</option><option value="ghazal">Ghazal</option><option value="pop">Pop Music</option><option value="romantic">Romantic Music</option>
 </select>
-
-<label for="musicMood">
-<strong>Choose Musical Mood</strong>
-</label>
-
+<label for="musicMood"><strong>Choose Musical Mood</strong></label>
 <select id="musicMood">
-    <option value="emotional">Emotional</option>
-    <option value="romantic">Romantic</option>
-    <option value="energetic">Energetic</option>
-    <option value="peaceful">Peaceful</option>
-    <option value="devotional">Devotional</option>
-    <option value="sad">Sad</option>
-    <option value="joyful">Joyful</option>
+<option value="emotional">Emotional</option><option value="romantic">Romantic</option><option value="energetic">Energetic</option><option value="peaceful">Peaceful</option><option value="devotional">Devotional</option><option value="sad">Sad</option><option value="joyful">Joyful</option>
 </select>
-
-<p>
-<strong>Select instruments for your arrangement:</strong>
-</p>
-
+<p><strong>Select instruments for your arrangement:</strong></p>
 <div class="instrument-grid">
-
-    <label class="instrument">
-        <input type="checkbox" value="drums" checked>
-        🥁 Drums
-    </label>
-
-    <label class="instrument">
-        <input type="checkbox" value="tabla" checked>
-        🪘 Tabla
-    </label>
-
-    <label class="instrument">
-        <input type="checkbox" value="piano">
-        🎹 Piano
-    </label>
-
-    <label class="instrument">
-        <input type="checkbox" value="guitar">
-        🎸 Guitar
-    </label>
-
-    <label class="instrument">
-        <input type="checkbox" value="flute">
-        🪈 Flute
-    </label>
-
-    <label class="instrument">
-        <input type="checkbox" value="strings">
-        🎻 Strings / Pad
-    </label>
-
-    <label class="instrument">
-        <input type="checkbox" value="harmonium">
-        🎶 Harmonium
-    </label>
-
-    <label class="instrument">
-        <input type="checkbox" value="bass">
-        🎵 Bass
-    </label>
-
+<label class="instrument"><input type="checkbox" value="drums" checked> 🥁 Drums</label>
+<label class="instrument"><input type="checkbox" value="tabla" checked> 🪘 Tabla</label>
+<label class="instrument"><input type="checkbox" value="piano"> 🎹 Piano</label>
+<label class="instrument"><input type="checkbox" value="guitar"> 🎸 Guitar</label>
+<label class="instrument"><input type="checkbox" value="flute"> 🪈 Flute</label>
+<label class="instrument"><input type="checkbox" value="strings"> 🎻 Strings / Pad</label>
+<label class="instrument"><input type="checkbox" value="harmonium"> 🎶 Harmonium</label>
+<label class="instrument"><input type="checkbox" value="bass"> 🎵 Bass</label>
 </div>
-
-<button id="generateButton">
-✨ Generate Musical Arrangement
-</button>
-
-<div id="generationStatus" class="status">
-Your AI music studio is ready.
-</div>
-
+<button id="generateButton">✨ Generate Musical Arrangement</button>
+<div id="generationStatus" class="status">Your AI music studio is ready.</div>
 </section>
-
-<!-- GENERATED MUSIC -->
 
 <section class="section">
-
 <h2>🎧 Your Generated Music</h2>
-
-<p id="outputMessage">
-Your generated musical arrangement will appear here.
-</p>
-
+<p id="outputMessage">Your generated musical arrangement will appear here.</p>
 <div id="generatedAudio"></div>
-
-<p class="status">
-AI music generation connection coming soon.
-</p>
-
+<p class="status">AI music generation connection coming soon.</p>
 </section>
-
-<footer>
-    <strong>YOUR STUDIO</strong><br>
-    The place that matches your heartbeat.
-</footer>
-
+<footer><strong>YOUR STUDIO</strong><br>The place that matches your heartbeat.</footer>
 </div>
-
-<!-- ORIGINAL STUDIO CONTROLS -->
 
 <script>
+const audioFile=document.getElementById("audioFile");
+const audioPreview=document.getElementById("audioPreview");
+const recordingStatus=document.getElementById("recordingStatus");
+const startButton=document.getElementById("startRecording");
+const stopButton=document.getElementById("stopRecording");
+const analyseButton=document.getElementById("analyseButton");
+const analysisStatus=document.getElementById("analysisStatus");
+const analysisResults=document.getElementById("analysisResults");
 
-// ======================================
-// AUDIO UPLOAD AND RECORDING
-// ======================================
+let audioURL=null,currentAudioBlob=null,mediaRecorder=null,audioChunks=[],microphoneStream=null;
 
-const audioFile = document.getElementById("audioFile");
-const audioPreview = document.getElementById("audioPreview");
-
-const recordingStatus =
-    document.getElementById("recordingStatus");
-
-const startButton =
-    document.getElementById("startRecording");
-
-const stopButton =
-    document.getElementById("stopRecording");
-
-const analyseButton =
-    document.getElementById("analyseButton");
-
-const analysisStatus =
-    document.getElementById("analysisStatus");
-
-const analysisResults =
-    document.getElementById("analysisResults");
-
-let audioURL = null;
-let currentAudioBlob = null;
-let mediaRecorder = null;
-let audioChunks = [];
-let microphoneStream = null;
-
-// Display uploaded or recorded audio
-
-function showAudio(blob) {
-
-    currentAudioBlob = blob;
-
-    if (audioURL) {
-        URL.revokeObjectURL(audioURL);
-    }
-
-    audioURL = URL.createObjectURL(blob);
-
-    audioPreview.src = audioURL;
-    audioPreview.hidden = false;
-
-    recordingStatus.textContent =
-        "Your recording is ready. You can listen below.";
-
-    analysisStatus.textContent =
-        "Audio ready. Press Analyse My Singing.";
-
-    analysisResults.textContent = "";
+function showAudio(blob){
+ currentAudioBlob=blob;
+ if(audioURL)URL.revokeObjectURL(audioURL);
+ audioURL=URL.createObjectURL(blob);
+ audioPreview.src=audioURL;
+ audioPreview.hidden=false;
+ recordingStatus.textContent="Your recording is ready. You can listen below.";
+ analysisStatus.textContent="Audio ready. Press Analyse My Singing.";
+ analysisResults.textContent="";
+ setEditorReady(true);
 }
-
-// Upload audio
-
-audioFile.addEventListener("change", function() {
-
-    const file = this.files[0];
-
-    if (!file) return;
-
-    showAudio(file);
-
-    recordingStatus.textContent =
-        "Audio uploaded successfully: " + file.name;
-
+audioFile.addEventListener("change",function(){
+ const file=this.files[0];if(!file)return;
+ if(!file.type.startsWith("audio/")){recordingStatus.textContent="Please select a valid audio file.";return;}
+ showAudio(file);
+ recordingStatus.textContent="Audio uploaded successfully: "+file.name;
+});
+startButton.addEventListener("click",async function(){
+ try{
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error("Your browser does not support audio recording.");
+  microphoneStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  audioChunks=[];
+  mediaRecorder=new MediaRecorder(microphoneStream);
+  mediaRecorder.ondataavailable=e=>{if(e.data.size>0)audioChunks.push(e.data);};
+  mediaRecorder.onstop=function(){
+   const blob=new Blob(audioChunks,{type:mediaRecorder.mimeType||"audio/webm"});
+   showAudio(blob);
+   microphoneStream?.getTracks().forEach(t=>t.stop());microphoneStream=null;
+   startButton.disabled=false;stopButton.disabled=true;
+  };
+  mediaRecorder.start();startButton.disabled=true;stopButton.disabled=false;
+  recordingStatus.textContent="Recording your singing...";
+ }catch(error){
+  recordingStatus.textContent="Microphone access failed: "+error.message;
+  microphoneStream?.getTracks().forEach(t=>t.stop());microphoneStream=null;
+  startButton.disabled=false;stopButton.disabled=true;
+ }
+});
+stopButton.addEventListener("click",function(){
+ if(mediaRecorder&&mediaRecorder.state==="recording")mediaRecorder.stop();
 });
 
-// ======================================
-// MICROPHONE RECORDING
-// ======================================
+const editStart=document.getElementById("editStart");
+const editEnd=document.getElementById("editEnd");
+const editorStatus=document.getElementById("editorStatus");
+const markEditStart=document.getElementById("markEditStart");
+const markEditEnd=document.getElementById("markEditEnd");
+const recordReplacement=document.getElementById("recordReplacement");
+const stopReplacement=document.getElementById("stopReplacement");
+const applyReplacement=document.getElementById("applyReplacement");
+const saveRecording=document.getElementById("saveRecording");
+const deleteRecording=document.getElementById("deleteRecording");
+let replacementRecorder=null,replacementChunks=[],replacementStream=null,replacementBlob=null;
 
-startButton.addEventListener("click", async function() {
-
-    try {
-
-        if (
-            !navigator.mediaDevices ||
-            !navigator.mediaDevices.getUserMedia ||
-            !window.MediaRecorder
-        ) {
-
-            recordingStatus.textContent =
-                "Your browser does not support audio recording.";
-
-            return;
-        }
-
-        microphoneStream =
-            await navigator.mediaDevices.getUserMedia({
-                audio: true
-            });
-
-        audioChunks = [];
-
-        mediaRecorder = new MediaRecorder(microphoneStream);
-
-        mediaRecorder.ondataavailable = function(event) {
-
-            if (event.data.size > 0) {
-                audioChunks.push(event.data);
-            }
-
-        };
-
-        mediaRecorder.onstop = function() {
-
-            const blob = new Blob(audioChunks, {
-                type: mediaRecorder.mimeType || "audio/webm"
-            });
-
-            showAudio(blob);
-
-            if (microphoneStream) {
-
-                microphoneStream.getTracks().forEach(
-                    track => track.stop()
-                );
-
-                microphoneStream = null;
-            }
-
-            startButton.disabled = false;
-            stopButton.disabled = true;
-
-        };
-
-        mediaRecorder.start();
-
-        startButton.disabled = true;
-        stopButton.disabled = false;
-
-        recordingStatus.textContent =
-            "Recording your singing...";
-
-    } catch (error) {
-
-        recordingStatus.textContent =
-            "Microphone access failed. Please allow microphone permission.";
-
-        startButton.disabled = false;
-        stopButton.disabled = true;
-
-    }
-
+function setEditorReady(ready){
+ markEditStart.disabled=!ready;markEditEnd.disabled=!ready;
+ recordReplacement.disabled=!ready;saveRecording.disabled=!ready;deleteRecording.disabled=!ready;
+}
+audioPreview.addEventListener("loadedmetadata",function(){
+ const d=Number.isFinite(audioPreview.duration)?audioPreview.duration:0;
+ editStart.max=d;editEnd.max=d;
+ if(Number(editEnd.value)>d)editEnd.value=d.toFixed(2);
+ editorStatus.textContent="Recording loaded ("+d.toFixed(2)+" seconds). Set the start and end of the line to correct.";
+ setEditorReady(!!currentAudioBlob);
+});
+markEditStart.addEventListener("click",function(){
+ if(!currentAudioBlob)return;
+ editStart.value=Math.max(0,audioPreview.currentTime).toFixed(2);
+ editorStatus.textContent="Start point set to "+editStart.value+" seconds.";
+});
+markEditEnd.addEventListener("click",function(){
+ if(!currentAudioBlob)return;
+ editEnd.value=Math.max(0,audioPreview.currentTime).toFixed(2);
+ editorStatus.textContent="End point set to "+editEnd.value+" seconds.";
+});
+recordReplacement.addEventListener("click",async function(){
+ try{
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error("This browser does not support microphone recording.");
+  replacementStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  replacementChunks=[];replacementBlob=null;
+  replacementRecorder=new MediaRecorder(replacementStream);
+  replacementRecorder.ondataavailable=e=>{if(e.data.size)replacementChunks.push(e.data);};
+  replacementRecorder.onstop=function(){
+   replacementBlob=new Blob(replacementChunks,{type:replacementRecorder.mimeType||"audio/webm"});
+   replacementStream?.getTracks().forEach(t=>t.stop());replacementStream=null;
+   stopReplacement.disabled=true;recordReplacement.disabled=false;
+   applyReplacement.disabled=!replacementBlob;
+   editorStatus.textContent="Corrected line recorded. Press Replace Selected Line when ready.";
+  };
+  replacementRecorder.start();
+  recordReplacement.disabled=true;stopReplacement.disabled=false;applyReplacement.disabled=true;
+  editorStatus.textContent="Recording the corrected line now...";
+ }catch(error){
+  editorStatus.textContent="Could not record corrected line: "+error.message;
+  replacementStream?.getTracks().forEach(t=>t.stop());replacementStream=null;
+  recordReplacement.disabled=!currentAudioBlob;stopReplacement.disabled=true;
+ }
+});
+stopReplacement.addEventListener("click",function(){
+ if(replacementRecorder&&replacementRecorder.state==="recording")replacementRecorder.stop();
 });
 
-// Stop recording
+function audioBufferToWav(buffer){
+ const channels=Math.min(2,buffer.numberOfChannels),rate=buffer.sampleRate,frames=buffer.length;
+ const blockAlign=channels*2,dataSize=frames*blockAlign,ab=new ArrayBuffer(44+dataSize),v=new DataView(ab);
+ function txt(o,s){for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));}
+ txt(0,"RIFF");v.setUint32(4,36+dataSize,true);txt(8,"WAVE");txt(12,"fmt ");
+ v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,channels,true);
+ v.setUint32(24,rate,true);v.setUint32(28,rate*blockAlign,true);
+ v.setUint16(32,blockAlign,true);v.setUint16(34,16,true);txt(36,"data");v.setUint32(40,dataSize,true);
+ const data=Array.from({length:channels},(_,ch)=>buffer.getChannelData(ch));let off=44;
+ for(let i=0;i<frames;i++)for(let ch=0;ch<channels;ch++){
+  const s=Math.max(-1,Math.min(1,data[ch][i]));v.setInt16(off,s<0?s*32768:s*32767,true);off+=2;
+ }
+ return new Blob([ab],{type:"audio/wav"});
+}
+async function decodeAudioBlob(blob,ctx){const a=await blob.arrayBuffer();return await ctx.decodeAudioData(a.slice(0));}
 
-stopButton.addEventListener("click", function() {
-
-    if (
-        mediaRecorder &&
-        mediaRecorder.state === "recording"
-    ) {
-        mediaRecorder.stop();
-    }
-
-    startButton.disabled = false;
-    stopButton.disabled = true;
-
+applyReplacement.addEventListener("click",async function(){
+ if(!currentAudioBlob||!replacementBlob){editorStatus.textContent="Please record the corrected line first.";return;}
+ const start=Number(editStart.value),end=Number(editEnd.value),duration=audioPreview.duration;
+ if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||end>duration){
+  editorStatus.textContent="Please set a valid Start and End within the original recording.";return;
+ }
+ applyReplacement.disabled=true;editorStatus.textContent="Combining the corrected line with the original recording...";
+ let ctx=null;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error("Web Audio is not supported in this browser.");
+  ctx=new AC();
+  const original=await decodeAudioBlob(currentAudioBlob,ctx);
+  const corrected=await decodeAudioBlob(replacementBlob,ctx);
+  const rate=original.sampleRate,startFrame=Math.floor(start*rate),endFrame=Math.floor(end*rate);
+  const insertFrames=Math.ceil(corrected.length*rate/corrected.sampleRate);
+  const outputFrames=startFrame+insertFrames+(original.length-endFrame);
+  const count=Math.max(1,Math.min(2,Math.max(original.numberOfChannels,corrected.numberOfChannels)));
+  const output=ctx.createBuffer(count,outputFrames,rate);
+  for(let ch=0;ch<count;ch++){
+   const out=output.getChannelData(ch);
+   const old=original.getChannelData(Math.min(ch,original.numberOfChannels-1));
+   const fresh=corrected.getChannelData(Math.min(ch,corrected.numberOfChannels-1));
+   out.set(old.subarray(0,startFrame),0);
+   for(let i=0;i<insertFrames;i++){
+    const sourceIndex=Math.min(corrected.length-1,Math.floor(i*corrected.sampleRate/rate));
+    out[startFrame+i]=fresh[sourceIndex];
+   }
+   out.set(old.subarray(endFrame),startFrame+insertFrames);
+  }
+  showAudio(audioBufferToWav(output));
+  audioFile.value="";replacementBlob=null;applyReplacement.disabled=true;
+  editorStatus.textContent="Selected line replaced. The rest of your recording has been preserved. Listen and save your edited WAV file.";
+ }catch(error){
+  console.error("Vocal edit error:",error);
+  editorStatus.textContent="Could not replace this section: "+error.message;
+  applyReplacement.disabled=!replacementBlob;
+ }finally{if(ctx&&ctx.state!=="closed")await ctx.close();}
+});
+saveRecording.addEventListener("click",function(){
+ if(!currentAudioBlob)return;
+ const url=URL.createObjectURL(currentAudioBlob),a=document.createElement("a");
+ a.href=url;a.download=currentAudioBlob.type==="audio/wav"?"your-studio-edited-recording.wav":"your-studio-recording.webm";
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ editorStatus.textContent="Your recording download has started.";
+});
+deleteRecording.addEventListener("click",function(){
+ if(!currentAudioBlob||!confirm("Delete this recording? This cannot be undone."))return;
+ audioPreview.pause();audioPreview.removeAttribute("src");audioPreview.load();audioPreview.hidden=true;
+ if(audioURL){URL.revokeObjectURL(audioURL);audioURL=null;}
+ currentAudioBlob=null;replacementBlob=null;audioFile.value="";
+ editStart.value="0";editEnd.value="0";analysisResults.textContent="";
+ analysisStatus.textContent="Upload or record your singing to begin analysis.";
+ recordingStatus.textContent="Recording deleted. Ready for a new recording.";
+ editorStatus.textContent="Recording deleted.";setEditorReady(false);
+ applyReplacement.disabled=true;stopReplacement.disabled=true;recordReplacement.disabled=true;
 });
 
-// ======================================
-// AI VOICE ANALYSIS CONNECTION
-// ======================================
-
-analyseButton.addEventListener("click", async function() {
-
-    if (!currentAudioBlob) {
-
-        analysisStatus.textContent =
-            "Please upload or record your singing first.";
-
-        return;
-    }
-
-    if (typeof window.analyseVoice !== "function") {
-
-        analysisStatus.textContent =
-            "Analysis engine not found. Please check voice-analysis-engine.js.";
-
-        return;
-    }
-
-    analyseButton.disabled = true;
-
-    analysisResults.textContent = "";
-
-    analysisStatus.textContent =
-        "🎧 Analysing your voice... Please wait.";
-
-    try {
-
-        // Call the external AI analysis engine
-
-        const result = await window.analyseVoice(
-            currentAudioBlob
-        );
-
-        if (!result) {
-            throw new Error(
-                "The analysis engine could not analyse this recording."
-            );
-        }
-
-        // Build a simple summary
-
-        const noteNames = [
-            ...new Set(
-                result.notes.map(item => item.name)
-            )
-        ];
-
-        const summary = [
-            "🎼 VOICE ANALYSIS SUMMARY",
-            "",
-            "Duration: " +
-                result.duration.toFixed(1) + " seconds",
-            "",
-            "Estimated Key: " + result.key,
-            "",
-            "Estimated Tempo: " +
-                (result.tempo
-                    ? result.tempo + " BPM"
-                    : "Not detected"),
-            "",
-            "Detected Note Events: " +
-                result.notes.length,
-            "",
-            "Different Notes: " +
-                noteNames.join(", "),
-            "",
-            "Detected Pauses: " +
-                result.pauses.length,
-            "",
-            "The detailed report is displayed above."
-        ].join("\n");
-
-        analysisResults.textContent = summary;
-
-        // Save latest analysis for future arrangement work
-
-        window.lastVoiceAnalysis = result;
-
-    } catch (error) {
-
-        console.error("Voice Analysis Error:", error);
-
-        analysisStatus.textContent =
-            "Analysis Error: " + error.message;
-
-    } finally {
-
-        analyseButton.disabled = false;
-
-    }
-
+analyseButton.addEventListener("click",async function(){
+ if(!currentAudioBlob){analysisStatus.textContent="Please upload or record your singing first.";return;}
+ if(typeof window.analyseVoice!=="function"){analysisStatus.textContent="Analysis engine not found. Please check voice-analysis-engine.js.";return;}
+ analyseButton.disabled=true;analysisResults.textContent="";analysisStatus.textContent="🎧 Analysing your voice... Please wait.";
+ try{
+  const result=await window.analyseVoice(currentAudioBlob);
+  if(!result)throw new Error("The analysis engine could not analyse this recording.");
+  const noteNames=[...new Set(result.notes.map(item=>item.name))];
+  analysisResults.textContent=[
+   "🎼 VOICE ANALYSIS SUMMARY","",
+   "Duration: "+result.duration.toFixed(1)+" seconds","",
+   "Estimated Key: "+result.key,"",
+   "Estimated Tempo: "+(result.tempo?result.tempo+" BPM":"Not detected"),"",
+   "Detected Note Events: "+result.notes.length,"",
+   "Different Notes: "+noteNames.join(", "),"",
+   "Detected Pauses: "+result.pauses.length,"",
+   "The detailed report is displayed above."
+  ].join("\n");
+  window.lastVoiceAnalysis=result;
+  analysisStatus.textContent="VOICE ANALYSIS COMPLETE";
+ }catch(error){console.error("Voice Analysis Error:",error);analysisStatus.textContent="Analysis Error: "+error.message;}
+ finally{analyseButton.disabled=false;}
 });
 
-// ======================================
-// MUSICAL ARRANGEMENT PREFERENCES
-// ======================================
-
-document.getElementById("generateButton")
-.addEventListener("click", function() {
-
-    const style =
-        document.getElementById("musicStyle").value;
-
-    const mood =
-        document.getElementById("musicMood").value;
-
-    const instruments = Array.from(
-        document.querySelectorAll(
-            ".instrument input:checked"
-        )
-    ).map(input => input.value);
-
-    const status =
-        document.getElementById("generationStatus");
-
-    if (instruments.length === 0) {
-
-        status.textContent =
-            "Please select at least one musical instrument.";
-
-        return;
-    }
-
-    status.textContent =
-        "Your arrangement preferences are ready. " +
-        "Style: " + style +
-        " | Mood: " + mood +
-        " | Instruments: " + instruments.join(", ") +
-        ". Actual music generation requires a music generation engine.";
-
+document.getElementById("generateButton").addEventListener("click",function(){
+ const style=document.getElementById("musicStyle").value;
+ const mood=document.getElementById("musicMood").value;
+ const instruments=Array.from(document.querySelectorAll(".instrument input:checked")).map(i=>i.value);
+ const status=document.getElementById("generationStatus");
+ if(!instruments.length){status.textContent="Please select at least one musical instrument.";return;}
+ status.textContent="Your arrangement preferences are ready. Style: "+style+" | Mood: "+mood+" | Instruments: "+instruments.join(", ")+". Actual music generation requires a music generation engine.";
 });
-
+setEditorReady(false);
 </script>
-
-<!-- EXTERNAL AI ANALYSIS ENGINE -->
-
 <script src="voice-analysis-engine.js"></script>
-
 </body>
 </html>
