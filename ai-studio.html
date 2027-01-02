@@ -41,6 +41,11 @@ audio{width:100%;margin-top:12px}
 .empty-tracks{padding:16px;text-align:center;color:#666;background:#f8f5ed;border-radius:8px}
 footer{text-align:center;padding:25px 10px;color:#666;line-height:1.7}
 @media(max-width:520px){body{padding:12px}.section{padding:16px}.editor-controls{grid-template-columns:1fr}}
+
+.pitch-panel{background:#f1f5f1;border-radius:10px;padding:15px;margin:14px 0}
+.pitch-panel label{display:block;font-weight:bold;margin:10px 0 5px}
+.pitch-panel input,.pitch-panel select{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;background:#fff}
+.pitch-note{font-size:13px;color:#555;line-height:1.5}
 </style>
 </head>
 <body>
@@ -73,6 +78,26 @@ footer{text-align:center;padding:25px 10px;color:#666;line-height:1.7}
 <button type="button" id="recordReplacement" disabled>🎙 Record Corrected Line</button>
 <button type="button" id="stopReplacement" disabled>■ Stop Corrected Line</button>
 <button type="button" id="applyReplacement" disabled>✂️ Replace Selected Line</button>
+<div class="pitch-panel" id="pitchCorrectionPanel">
+<h3>🎯 Smart Pitch Correction — Auto & Manual</h3>
+<p>Correct the selected vocal line. Keep the original recording unchanged until you choose to replace the line.</p>
+<label for="pitchMode">Correction Mode</label>
+<select id="pitchMode"><option value="auto">Auto — Snap detected notes to scale</option><option value="manual">Manual — Shift pitch yourself</option></select>
+<label for="pitchScale">Scale for Auto Correction</label>
+<select id="pitchScale"><option value="chromatic">Chromatic (all notes)</option><option value="major">Major scale</option><option value="minor">Natural minor scale</option></select>
+<label for="pitchRoot">Scale Root Note</label>
+<select id="pitchRoot"><option value="0">C</option><option value="1">C♯ / D♭</option><option value="2">D</option><option value="3">D♯ / E♭</option><option value="4">E</option><option value="5">F</option><option value="6">F♯ / G♭</option><option value="7">G</option><option value="8">G♯ / A♭</option><option value="9">A</option><option value="10">A♯ / B♭</option><option value="11">B</option></select>
+<label for="pitchAmount">Manual Pitch Shift (semitones): <span id="pitchAmountLabel">0</span></label>
+<input type="range" id="pitchAmount" min="-6" max="6" step="1" value="0">
+<label for="pitchStrength">Correction Strength: <span id="pitchStrengthLabel">70%</span></label>
+<input type="range" id="pitchStrength" min="0" max="100" step="5" value="70">
+<button type="button" id="processPitch" disabled>✨ Process Selected Line</button>
+<button type="button" id="previewPitch" disabled>▶ Preview Corrected Line</button>
+<button type="button" id="usePitchCorrection" disabled>↪ Use Correction in Editor</button>
+<div class="status" id="pitchStatus">Upload or record a song and select a line above to enable pitch correction.</div>
+<p class="pitch-note">Note: This browser-based first version is an experimental pitch processor. Auto mode estimates the sung fundamental and moves it toward the selected scale; complex chords, noisy recordings and fast ornamentation may need manual adjustment. Always listen before replacing.</p>
+<audio id="pitchPreview" controls hidden></audio>
+</div>
 <button type="button" id="saveRecording" disabled>💾 Save Full Recording</button>
 <button type="button" id="deleteRecording" disabled>🗑 Delete Full Recording</button>
 <p class="editor-help">The corrected line replaces the selected time range. Everything before and after that range is preserved. Save a line to the manager before trying a replacement if you want to keep the original line separately.</p>
@@ -163,6 +188,7 @@ function showAudio(blob){
  replacementBlob=null;
  document.getElementById("applyReplacement").disabled=true;
  setEditorReady(true);
+ document.getElementById('processPitch').disabled=false;
 }
 audioFile.addEventListener("change",function(){
  const file=this.files[0];if(!file)return;
@@ -419,8 +445,93 @@ deleteRecording.addEventListener("click",()=>{
  editStart.value="0";editEnd.value="0";analysisResults.textContent="";
  analysisStatus.textContent="Upload or record your singing to begin analysis.";
  recordingStatus.textContent="Full recording deleted. Saved manager tracks remain.";
- editorStatus.textContent="Full recording deleted.";setEditorReady(false);
+ editorStatus.textContent="Full recording deleted.";
+// Smart Pitch Correction: selected-line offline processor.
+const pitchMode=document.getElementById('pitchMode'),pitchScale=document.getElementById('pitchScale');
+const pitchRoot=document.getElementById('pitchRoot'),pitchAmount=document.getElementById('pitchAmount');
+const pitchStrength=document.getElementById('pitchStrength'),pitchStatus=document.getElementById('pitchStatus');
+const pitchPreview=document.getElementById('pitchPreview');
+let pitchCorrectedBlob=null,pitchPreviewURL=null;
+pitchAmount.addEventListener('input',()=>document.getElementById('pitchAmountLabel').textContent=pitchAmount.value);
+pitchStrength.addEventListener('input',()=>document.getElementById('pitchStrengthLabel').textContent=pitchStrength.value+'%');
+pitchMode.addEventListener('change',()=>{pitchAmount.disabled=pitchMode.value==='auto';});
+pitchAmount.disabled=pitchMode.value==='auto';
+function nearestScaleMidi(midi,root,scale){
+ if(scale==='chromatic')return Math.round(midi);
+ const allowed=scale==='major'?[0,2,4,5,7,9,11]:[0,2,3,5,7,8,10];
+ let best=Math.round(midi),dist=99;
+ for(let n=Math.round(midi)-12;n<=Math.round(midi)+12;n++){
+  if(allowed.includes(((n-root)%12+12)%12)&&Math.abs(n-midi)<dist){best=n;dist=Math.abs(n-midi);}
+ }
+ return best;
+}
+function estimatePitch(samples,sr){
+ const minLag=Math.max(20,Math.floor(sr/1000)),maxLag=Math.min(Math.floor(sr/65),Math.floor(samples.length/2));
+ let best=0,bestCorr=0;
+ for(let lag=minLag;lag<=maxLag;lag++){
+  let corr=0,energy=0;for(let i=0;i<samples.length-lag;i+=2){corr+=samples[i]*samples[i+lag];energy+=samples[i]*samples[i];}
+  const score=energy?corr/energy:0;if(score>bestCorr){bestCorr=score;best=lag;}
+ }
+ return bestCorr>0.58&&best?sr/best:0;
+}
+function processPitchBuffer(input,mode,root,scale,manual,strength){
+ const output=new AudioBuffer({length:input.length,numberOfChannels:input.numberOfChannels,sampleRate:input.sampleRate});
+ const sr=input.sampleRate,frame=Math.max(2048,Math.floor(sr*.09)),hop=Math.floor(frame/2),blend=strength/100;
+ for(let ch=0;ch<input.numberOfChannels;ch++){
+  const src=input.getChannelData(ch),dst=output.getChannelData(ch);dst.set(src);
+  for(let start=0;start+frame<src.length;start+=hop){
+   let rms=0;for(let j=0;j<frame;j+=4)rms+=src[start+j]*src[start+j];if(rms/frame<0.000002)continue;
+   const segment=src.subarray(start,start+frame),freq=estimatePitch(segment,sr);if(!freq||freq<65||freq>1000)continue;
+   let shift=manual;
+   if(mode==='auto'){
+    const midi=69+12*Math.log2(freq/440),target=nearestScaleMidi(midi,root,scale);
+    shift=(target-midi)*blend;
+   }else shift=manual*blend;
+   if(Math.abs(shift)<.04)continue;
+   const ratio=Math.pow(2,shift/12),mid=(frame-1)/2;
+   // Local resampling around each frame centre, with overlapping Hann-window blending.
+   for(let j=0;j<frame;j++){
+    const pos=mid+(j-mid)*ratio,lo=Math.max(0,Math.min(frame-1,Math.floor(pos))),hi=Math.min(frame-1,lo+1),frac=Math.max(0,Math.min(1,pos-lo));
+    const val=segment[lo]*(1-frac)+segment[hi]*frac;
+    const w=.5-.5*Math.cos(2*Math.PI*j/(frame-1));
+    const index=start+j;dst[index]=dst[index]*(1-w)+val*w;
+   }
+  }
+ }
+ return output;
+}
+document.getElementById('processPitch').addEventListener('click',async()=>{
+ if(!currentAudioBlob){pitchStatus.textContent='Upload or record the full song first.';return;}
+ const start=Number(editStart.value),end=Number(editEnd.value);
+ if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||end>audioPreview.duration){pitchStatus.textContent='Set a valid selected line Start and End first.';return;}
+ const btn=document.getElementById('processPitch');btn.disabled=true;pitchStatus.textContent='Analysing and correcting the selected vocal line...';
+ let ctx=null;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('Web Audio is not supported in this browser.');
+  ctx=new AC();const original=await decodeAudioBlob(currentAudioBlob,ctx);
+  const from=Math.floor(start*original.sampleRate),to=Math.min(original.length,Math.floor(end*original.sampleRate));
+  if(to<=from)throw new Error('Selected line is too short.');
+  const clip=ctx.createBuffer(original.numberOfChannels,to-from,original.sampleRate);
+  for(let ch=0;ch<original.numberOfChannels;ch++)clip.getChannelData(ch).set(original.getChannelData(ch).subarray(from,to));
+  const corrected=processPitchBuffer(clip,pitchMode.value,Number(pitchRoot.value),pitchScale.value,Number(pitchAmount.value),Number(pitchStrength.value));
+  pitchCorrectedBlob=audioBufferToWav(corrected);
+  if(pitchPreviewURL)URL.revokeObjectURL(pitchPreviewURL);pitchPreviewURL=URL.createObjectURL(pitchCorrectedBlob);
+  pitchPreview.src=pitchPreviewURL;pitchPreview.hidden=false;pitchPreview.load();
+  document.getElementById('previewPitch').disabled=false;document.getElementById('usePitchCorrection').disabled=false;
+  pitchStatus.textContent='Pitch processing complete. Listen to the corrected line. If it sounds right, choose Use Correction in Editor.';
+ }catch(error){console.error(error);pitchStatus.textContent='Pitch correction failed: '+error.message;}
+ finally{if(ctx&&ctx.state!=='closed')await ctx.close();btn.disabled=!currentAudioBlob;}
+});
+document.getElementById('previewPitch').addEventListener('click',()=>{if(pitchPreview.src){pitchPreview.currentTime=0;pitchPreview.play().catch(()=>{});}});
+document.getElementById('usePitchCorrection').addEventListener('click',()=>{
+ if(!pitchCorrectedBlob)return;replacementBlob=pitchCorrectedBlob;applyReplacement.disabled=false;
+ editorStatus.textContent='Pitch-corrected line loaded. Press Replace Selected Line to insert it into your full song.';
+ document.getElementById('vocalEditor').scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+setEditorReady(false);
  applyReplacement.disabled=true;stopReplacement.disabled=true;replacementButton.disabled=true;
+ document.getElementById("processPitch").disabled=true;document.getElementById("previewPitch").disabled=true;document.getElementById("usePitchCorrection").disabled=true;pitchCorrectedBlob=null;
 });
 
 analyseButton.addEventListener("click",async()=>{
@@ -450,6 +561,90 @@ document.getElementById("generateButton").addEventListener("click",()=>{
  if(!instruments.length){status.textContent="Please select at least one musical instrument.";return;}
  status.textContent="Your arrangement preferences are ready. Style: "+style+" | Mood: "+mood+" | Instruments: "+instruments.join(", ")+". Actual music generation requires a music generation engine.";
 });
+
+// Smart Pitch Correction: selected-line offline processor.
+const pitchMode=document.getElementById('pitchMode'),pitchScale=document.getElementById('pitchScale');
+const pitchRoot=document.getElementById('pitchRoot'),pitchAmount=document.getElementById('pitchAmount');
+const pitchStrength=document.getElementById('pitchStrength'),pitchStatus=document.getElementById('pitchStatus');
+const pitchPreview=document.getElementById('pitchPreview');
+let pitchCorrectedBlob=null,pitchPreviewURL=null;
+pitchAmount.addEventListener('input',()=>document.getElementById('pitchAmountLabel').textContent=pitchAmount.value);
+pitchStrength.addEventListener('input',()=>document.getElementById('pitchStrengthLabel').textContent=pitchStrength.value+'%');
+pitchMode.addEventListener('change',()=>{pitchAmount.disabled=pitchMode.value==='auto';});
+pitchAmount.disabled=pitchMode.value==='auto';
+function nearestScaleMidi(midi,root,scale){
+ if(scale==='chromatic')return Math.round(midi);
+ const allowed=scale==='major'?[0,2,4,5,7,9,11]:[0,2,3,5,7,8,10];
+ let best=Math.round(midi),dist=99;
+ for(let n=Math.round(midi)-12;n<=Math.round(midi)+12;n++){
+  if(allowed.includes(((n-root)%12+12)%12)&&Math.abs(n-midi)<dist){best=n;dist=Math.abs(n-midi);}
+ }
+ return best;
+}
+function estimatePitch(samples,sr){
+ const minLag=Math.max(20,Math.floor(sr/1000)),maxLag=Math.min(Math.floor(sr/65),Math.floor(samples.length/2));
+ let best=0,bestCorr=0;
+ for(let lag=minLag;lag<=maxLag;lag++){
+  let corr=0,energy=0;for(let i=0;i<samples.length-lag;i+=2){corr+=samples[i]*samples[i+lag];energy+=samples[i]*samples[i];}
+  const score=energy?corr/energy:0;if(score>bestCorr){bestCorr=score;best=lag;}
+ }
+ return bestCorr>0.58&&best?sr/best:0;
+}
+function processPitchBuffer(input,mode,root,scale,manual,strength){
+ const output=new AudioBuffer({length:input.length,numberOfChannels:input.numberOfChannels,sampleRate:input.sampleRate});
+ const sr=input.sampleRate,frame=Math.max(2048,Math.floor(sr*.09)),hop=Math.floor(frame/2),blend=strength/100;
+ for(let ch=0;ch<input.numberOfChannels;ch++){
+  const src=input.getChannelData(ch),dst=output.getChannelData(ch);dst.set(src);
+  for(let start=0;start+frame<src.length;start+=hop){
+   let rms=0;for(let j=0;j<frame;j+=4)rms+=src[start+j]*src[start+j];if(rms/frame<0.000002)continue;
+   const segment=src.subarray(start,start+frame),freq=estimatePitch(segment,sr);if(!freq||freq<65||freq>1000)continue;
+   let shift=manual;
+   if(mode==='auto'){
+    const midi=69+12*Math.log2(freq/440),target=nearestScaleMidi(midi,root,scale);
+    shift=(target-midi)*blend;
+   }else shift=manual*blend;
+   if(Math.abs(shift)<.04)continue;
+   const ratio=Math.pow(2,shift/12),mid=(frame-1)/2;
+   // Local resampling around each frame centre, with overlapping Hann-window blending.
+   for(let j=0;j<frame;j++){
+    const pos=mid+(j-mid)*ratio,lo=Math.max(0,Math.min(frame-1,Math.floor(pos))),hi=Math.min(frame-1,lo+1),frac=Math.max(0,Math.min(1,pos-lo));
+    const val=segment[lo]*(1-frac)+segment[hi]*frac;
+    const w=.5-.5*Math.cos(2*Math.PI*j/(frame-1));
+    const index=start+j;dst[index]=dst[index]*(1-w)+val*w;
+   }
+  }
+ }
+ return output;
+}
+document.getElementById('processPitch').addEventListener('click',async()=>{
+ if(!currentAudioBlob){pitchStatus.textContent='Upload or record the full song first.';return;}
+ const start=Number(editStart.value),end=Number(editEnd.value);
+ if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||end>audioPreview.duration){pitchStatus.textContent='Set a valid selected line Start and End first.';return;}
+ const btn=document.getElementById('processPitch');btn.disabled=true;pitchStatus.textContent='Analysing and correcting the selected vocal line...';
+ let ctx=null;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('Web Audio is not supported in this browser.');
+  ctx=new AC();const original=await decodeAudioBlob(currentAudioBlob,ctx);
+  const from=Math.floor(start*original.sampleRate),to=Math.min(original.length,Math.floor(end*original.sampleRate));
+  if(to<=from)throw new Error('Selected line is too short.');
+  const clip=ctx.createBuffer(original.numberOfChannels,to-from,original.sampleRate);
+  for(let ch=0;ch<original.numberOfChannels;ch++)clip.getChannelData(ch).set(original.getChannelData(ch).subarray(from,to));
+  const corrected=processPitchBuffer(clip,pitchMode.value,Number(pitchRoot.value),pitchScale.value,Number(pitchAmount.value),Number(pitchStrength.value));
+  pitchCorrectedBlob=audioBufferToWav(corrected);
+  if(pitchPreviewURL)URL.revokeObjectURL(pitchPreviewURL);pitchPreviewURL=URL.createObjectURL(pitchCorrectedBlob);
+  pitchPreview.src=pitchPreviewURL;pitchPreview.hidden=false;pitchPreview.load();
+  document.getElementById('previewPitch').disabled=false;document.getElementById('usePitchCorrection').disabled=false;
+  pitchStatus.textContent='Pitch processing complete. Listen to the corrected line. If it sounds right, choose Use Correction in Editor.';
+ }catch(error){console.error(error);pitchStatus.textContent='Pitch correction failed: '+error.message;}
+ finally{if(ctx&&ctx.state!=='closed')await ctx.close();btn.disabled=!currentAudioBlob;}
+});
+document.getElementById('previewPitch').addEventListener('click',()=>{if(pitchPreview.src){pitchPreview.currentTime=0;pitchPreview.play().catch(()=>{});}});
+document.getElementById('usePitchCorrection').addEventListener('click',()=>{
+ if(!pitchCorrectedBlob)return;replacementBlob=pitchCorrectedBlob;applyReplacement.disabled=false;
+ editorStatus.textContent='Pitch-corrected line loaded. Press Replace Selected Line to insert it into your full song.';
+ document.getElementById('vocalEditor').scrollIntoView({behavior:'smooth',block:'start'});
+});
+
 setEditorReady(false);
 refreshTrackList();
 </script>
