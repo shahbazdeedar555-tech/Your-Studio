@@ -436,23 +436,22 @@ async function loadSelectedInstruments(selected) {
 }
 
 // ==========================================
-// PIANO CHORDS
+// PIANO - SINGLE NOTE MELODY
 // ==========================================
 
 function playPiano(index, duration) {
-
     if (!piano) return;
 
-    const chord = getChordNotes(index, 0);
+    const notes = getScaleNotes();
 
-    chord.forEach((midi, i) => {
+    // Move through different musical notes
+    const midi = notes[index % notes.length] + 12;
 
-        piano.start({
-            note: midiToNote(midi),
-            velocity: 82,
-            duration: duration,
-            time: audioContext.currentTime + i * 0.012
-        });
+    piano.start({
+        note: midiToNote(midi),
+        velocity: 90,
+        duration: duration,
+        time: audioContext.currentTime + 0.02
     });
 }
 
