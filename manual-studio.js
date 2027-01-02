@@ -1,14 +1,21 @@
 
 /* ==========================================
    YOUR STUDIO - MANUAL STUDIO
-   Experimental Sound Engine
-   Balochi Leva: Slow, Normal & Fast
+   Real Sampled Instrument Engine
+   Grand Piano + MIDI Soundfonts + Drums
+   Rhythm: Keharwa, Dadra, Teentaal, Leva
 ========================================== */
 
 let audioContext = null;
 let playing = false;
 let timer = null;
 let beat = 0;
+
+let piano = null;
+let drumMachine = null;
+
+const loadedInstruments = {};
+let smplr = null;
 
 const tempoInput = document.getElementById("tempo");
 const tempoValue = document.getElementById("tempoValue");
@@ -17,46 +24,7 @@ const stopButton = document.getElementById("stopMusic");
 const statusBox = document.getElementById("musicStatus");
 const rhythmInput = document.getElementById("rhythm");
 
-// ==========================================
-// TEMPO CONTROL
-// ==========================================
-
-tempoInput.addEventListener("input", function () {
-    tempoValue.textContent = this.value + " BPM";
-});
-
-// Automatic tempo for Balochi Leva
-const levaTempos = {
-    "leva-slow": 80,
-    "leva-normal": 110,
-    "leva-fast": 140
-};
-
-rhythmInput.addEventListener("change", function () {
-
-    const selectedRhythm = this.value;
-
-    if (levaTempos[selectedRhythm]) {
-
-        tempoInput.value = levaTempos[selectedRhythm];
-
-        tempoValue.textContent =
-            levaTempos[selectedRhythm] + " BPM";
-
-        statusBox.textContent =
-            "Balochi Leva selected: " +
-            selectedRhythm.replace("leva-", "") +
-            " style.";
-
-    }
-
-});
-
-// ==========================================
-// MUSICAL KEYS
-// ==========================================
-
-const keys = {
+const keyValues = {
     C: 0,
     D: 2,
     E: 4,
@@ -66,508 +34,623 @@ const keys = {
     B: 11
 };
 
-// ==========================================
-// MUSICAL SCALES
-// ==========================================
-
 const scales = {
-
-    major: [
-        0, 2, 4, 5, 7, 9, 11
-    ],
-
-    minor: [
-        0, 2, 3, 5, 7, 8, 10
-    ],
-
-    harmonic: [
-        0, 2, 3, 5, 7, 8, 11
-    ],
-
-    pentatonic: [
-        0, 2, 4, 7, 9
-    ]
-
+    major: [0, 2, 4, 5, 7, 9, 11],
+    minor: [0, 2, 3, 5, 7, 8, 10],
+    harmonic: [0, 2, 3, 5, 7, 8, 11],
+    pentatonic: [0, 2, 4, 7, 9]
 };
-
-// ==========================================
-// RHYTHM PATTERNS
-// ==========================================
 
 const rhythmPatterns = {
-
-    // Keharwa - 8 beats
-    keharwa: [
-        1, 0, 1, 0,
-        1, 0, 1, 0
-    ],
-
-    // Dadra - 6 beats
-    dadra: [
-        1, 0, 1,
-        1, 0, 1
-    ],
-
-    // Teentaal - 16 beats
-    teentaal: [
-        1, 0, 0, 1,
-        0, 0, 1, 0,
-        1, 0, 0, 1,
-        0, 0, 1, 0
-    ],
-
-    // Balochi Leva - Slow
-    "leva-slow": [
-        1, 0, 1, 1,
-        0, 1, 1, 0
-    ],
-
-    // Balochi Leva - Normal
-    "leva-normal": [
-        1, 1, 0, 1,
-        1, 0, 1, 1
-    ],
-
-    // Balochi Leva - Fast
-    "leva-fast": [
-        1, 1, 1, 0,
-        1, 1, 0, 1
-    ]
-
+    keharwa: [1, 0, 1, 0, 1, 0, 1, 0],
+    dadra: [1, 0, 1, 1, 0, 1],
+    teentaal: [1, 0, 0, 1, 0, 0, 1, 0,
+               1, 0, 0, 1, 0, 0, 1, 0],
+    "leva-slow": [1, 0, 1, 1, 0, 1, 1, 0],
+    "leva-normal": [1, 1, 0, 1, 1, 0, 1, 1],
+    "leva-fast": [1, 1, 1, 0, 1, 1, 0, 1]
 };
+
+const levaTempos = {
+    "leva-slow": 80,
+    "leva-normal": 110,
+    "leva-fast": 140
+};
+
+const noteNames = [
+    "C", "C#", "D", "D#", "E", "F",
+    "F#", "G", "G#", "A", "A#", "B"
+];
+
+function say(message) {
+    statusBox.textContent = message;
+}
+
+// ==========================================
+// LOAD SMPLR
+// ==========================================
+
+async function loadLibrary() {
+    if (!smplr) {
+        say("Loading musical instrument library...");
+
+        smplr = await import(
+            "https://unpkg.com/smplr/dist/index.mjs"
+        );
+    }
+
+    return smplr;
+}
+
+// ==========================================
+// AUDIO CONTEXT
+// ==========================================
+
+async function getAudio() {
+    const AudioClass =
+        window.AudioContext ||
+        window.webkitAudioContext;
+
+    if (!AudioClass) {
+        throw new Error("Web Audio is not supported.");
+    }
+
+    if (!audioContext) {
+        audioContext = new AudioClass();
+    }
+
+    if (audioContext.state === "suspended") {
+        await audioContext.resume();
+    }
+
+    return audioContext;
+}
+
+// ==========================================
+// TEMPO CONTROL
+// ==========================================
+
+tempoInput.addEventListener("input", function () {
+    tempoValue.textContent = this.value + " BPM";
+});
+
+rhythmInput.addEventListener("change", function () {
+    const rhythm = this.value;
+
+    if (levaTempos[rhythm]) {
+        tempoInput.value = levaTempos[rhythm];
+        tempoValue.textContent =
+            levaTempos[rhythm] + " BPM";
+    }
+});
+
+// ==========================================
+// MUSICAL NOTE CONVERSION
+// ==========================================
+
+function midiToNote(midi) {
+    const octave = Math.floor(midi / 12) - 1;
+    const name = noteNames[midi % 12];
+
+    return name + octave;
+}
+
+function getScaleNotes() {
+    const key = document.getElementById("musicKey").value;
+    const scaleName = document.getElementById("scale").value;
+
+    const root = 60 + keyValues[key];
+
+    return scales[scaleName].map(
+        semitone => root + semitone
+    );
+}
+
+function getChordNotes(index, octave = 0) {
+    const notes = getScaleNotes();
+
+    return [
+        notes[index % notes.length] + octave,
+        notes[(index + 2) % notes.length] + octave,
+        notes[(index + 4) % notes.length] + octave
+    ];
+}
 
 // ==========================================
 // SELECTED INSTRUMENTS
 // ==========================================
 
 function getSelectedInstruments() {
-
     return Array.from(
         document.querySelectorAll(
             ".manual-instruments input:checked"
         )
-    ).map(item => item.value);
-
+    ).map(input => input.value);
 }
 
 // ==========================================
-// NOTE FREQUENCY
+// SOUNDfont NAME RESOLUTION
 // ==========================================
 
-function noteFrequency(semitone) {
-
-    const selectedKey =
-        document.getElementById("musicKey").value;
-
-    const root = 261.63 * Math.pow(
-        2,
-        keys[selectedKey] / 12
-    );
-
-    return root * Math.pow(2, semitone / 12);
-
+function normalizeName(name) {
+    return name.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
-// ==========================================
-// PLAY MUSICAL TONE
-// ==========================================
+function findInstrument(names, candidates) {
+    for (const candidate of candidates) {
+        const found = names.find(
+            name => normalizeName(name) ===
+                    normalizeName(candidate)
+        );
 
-function playTone(
-    frequency,
-    duration,
-    type,
-    volume
-) {
-
-    const oscillator =
-        audioContext.createOscillator();
-
-    const gain =
-        audioContext.createGain();
-
-    oscillator.type = type;
-
-    oscillator.frequency.value = frequency;
-
-    gain.gain.setValueAtTime(
-        volume,
-        audioContext.currentTime
-    );
-
-    gain.gain.exponentialRampToValueAtTime(
-        0.001,
-        audioContext.currentTime + duration
-    );
-
-    oscillator.connect(gain);
-
-    gain.connect(audioContext.destination);
-
-    oscillator.start();
-
-    oscillator.stop(
-        audioContext.currentTime + duration
-    );
-
-}
-
-// ==========================================
-// BASIC DRUM SOUND
-// ==========================================
-
-function playDrum() {
-
-    const oscillator =
-        audioContext.createOscillator();
-
-    const gain =
-        audioContext.createGain();
-
-    oscillator.type = "sine";
-
-    oscillator.frequency.setValueAtTime(
-        150,
-        audioContext.currentTime
-    );
-
-    oscillator.frequency.exponentialRampToValueAtTime(
-        45,
-        audioContext.currentTime + 0.15
-    );
-
-    gain.gain.setValueAtTime(
-        0.8,
-        audioContext.currentTime
-    );
-
-    gain.gain.exponentialRampToValueAtTime(
-        0.001,
-        audioContext.currentTime + 0.2
-    );
-
-    oscillator.connect(gain);
-
-    gain.connect(audioContext.destination);
-
-    oscillator.start();
-
-    oscillator.stop(
-        audioContext.currentTime + 0.2
-    );
-
-}
-
-// ==========================================
-// BASIC SNARE SOUND
-// ==========================================
-
-function playSnare() {
-
-    const buffer = audioContext.createBuffer(
-        1,
-        audioContext.sampleRate * 0.15,
-        audioContext.sampleRate
-    );
-
-    const data = buffer.getChannelData(0);
-
-    for (let i = 0; i < data.length; i++) {
-
-        data[i] = Math.random() * 2 - 1;
-
+        if (found) return found;
     }
 
-    const source =
-        audioContext.createBufferSource();
-
-    const gain =
-        audioContext.createGain();
-
-    source.buffer = buffer;
-
-    gain.gain.value = 0.18;
-
-    source.connect(gain);
-
-    gain.connect(audioContext.destination);
-
-    source.start();
-
+    return null;
 }
 
+const soundfontChoices = {
+    guitar: [
+        "acoustic_guitar_nylon",
+        "acoustic_guitar_steel",
+        "electric_guitar_clean"
+    ],
+
+    flute: [
+        "flute"
+    ],
+
+    strings: [
+        "string_ensemble_1",
+        "string_ensemble_2",
+        "slow_strings"
+    ],
+
+    harmonium: [
+        "harmonium",
+        "reed_organ",
+        "accordion"
+    ],
+
+    bass: [
+        "electric_bass_finger",
+        "acoustic_bass",
+        "electric_bass_pick"
+    ],
+
+    tabla: [
+        "tabla",
+        "taiko_drum",
+        "melodic_tom"
+    ]
+};
+
 // ==========================================
-// BASIC TABLA-LIKE TONES
+// LOAD REAL INSTRUMENTS
 // ==========================================
 
-function playTabla() {
+async function loadSelectedInstruments(selected) {
+    const library = await loadLibrary();
+    const audio = await getAudio();
 
-    const frequencies = [
-        180, 220, 270
-    ];
+    const names = library.getSoundfontNames();
 
-    const frequency =
-        frequencies[beat % 3];
+    for (const name of selected) {
 
-    playTone(
-        frequency,
-        0.12,
-        "sine",
-        0.25
-    );
+        if (name === "drums") {
+            if (!drumMachine) {
+                const drumNames =
+                    library.getDrumMachineNames();
 
-}
-
-// ==========================================
-// PLAY SELECTED INSTRUMENTS
-// ==========================================
-
-function playInstruments() {
-
-    const selected =
-        getSelectedInstruments();
-
-    const scaleName =
-        document.getElementById("scale").value;
-
-    const notes = scales[scaleName];
-
-    const note =
-        notes[beat % notes.length];
-
-    selected.forEach(function (instrument) {
-
-        switch (instrument) {
-
-            case "drums":
-
-                if (beat % 4 === 0) {
-
-                    playDrum();
-
-                } else if (beat % 4 === 2) {
-
-                    playSnare();
-
+                if (!drumNames.length) {
+                    throw new Error(
+                        "No sampled drum machine is available."
+                    );
                 }
 
-                break;
+                const kit = drumNames.includes("TR-808")
+                    ? "TR-808"
+                    : drumNames[0];
 
-            case "tabla":
+                say("Loading sampled drums: " + kit);
 
-                playTabla();
-
-                break;
-
-            case "piano":
-
-                playTone(
-                    noteFrequency(note + 12),
-                    0.35,
-                    "triangle",
-                    0.18
+                drumMachine = library.DrumMachine(
+                    audio,
+                    {
+                        instrument: kit,
+                        volume: 85
+                    }
                 );
 
+                await drumMachine.ready;
+            }
+
+            continue;
+        }
+
+        if (name === "piano") {
+            if (!piano) {
+                say("Loading sampled Grand Piano...");
+
+                piano = library.SplendidGrandPiano(
+                    audio,
+                    {
+                        volume: 85,
+                        decayTime: 0.8
+                    }
+                );
+
+                await piano.ready;
+            }
+
+            continue;
+        }
+
+        if (!loadedInstruments[name]) {
+            const instrumentName = findInstrument(
+                names,
+                soundfontChoices[name] || []
+            );
+
+            if (!instrumentName) {
+                throw new Error(
+                    "Soundfont not available for: " + name
+                );
+            }
+
+            say("Loading " + instrumentName + "...");
+
+            const sound = library.Soundfont(
+                audio,
+                {
+                    instrument: instrumentName,
+                    kit: "FluidR3_GM",
+                    volume: 85
+                }
+            );
+
+            await sound.ready;
+
+            loadedInstruments[name] = sound;
+        }
+    }
+}
+
+// ==========================================
+// PIANO CHORDS
+// ==========================================
+
+function playPiano(index, duration) {
+    if (!piano) return;
+
+    const chord = getChordNotes(index, 0);
+
+    chord.forEach((midi, i) => {
+        piano.start({
+            note: midiToNote(midi),
+            velocity: 82,
+            duration: duration,
+            time: audioContext.currentTime + i * 0.012
+        });
+    });
+}
+
+// ==========================================
+// GUITAR CHORDS
+// ==========================================
+
+function playGuitar(index, duration) {
+    const guitar = loadedInstruments.guitar;
+    if (!guitar) return;
+
+    const chord = getChordNotes(index, 0);
+
+    chord.forEach((midi, i) => {
+        guitar.start({
+            note: midiToNote(midi),
+            velocity: 85,
+            duration: duration,
+            time: audioContext.currentTime + i * 0.045
+        });
+    });
+}
+
+// ==========================================
+// FLUTE MELODY
+// ==========================================
+
+function playFlute(index, duration) {
+    const flute = loadedInstruments.flute;
+    if (!flute) return;
+
+    const notes = getScaleNotes();
+
+    const midi = notes[index % notes.length] + 12;
+
+    flute.start({
+        note: midiToNote(midi),
+        velocity: 90,
+        duration: duration
+    });
+}
+
+// ==========================================
+// STRINGS / PAD
+// ==========================================
+
+function playStrings(index, duration) {
+    const strings = loadedInstruments.strings;
+    if (!strings) return;
+
+    const chord = getChordNotes(index, 0);
+
+    chord.forEach(midi => {
+        strings.start({
+            note: midiToNote(midi),
+            velocity: 65,
+            duration: duration
+        });
+    });
+}
+
+// ==========================================
+// HARMONIUM
+// ==========================================
+
+function playHarmonium(index, duration) {
+    const harmonium = loadedInstruments.harmonium;
+    if (!harmonium) return;
+
+    const chord = getChordNotes(index, 0);
+
+    chord.forEach(midi => {
+        harmonium.start({
+            note: midiToNote(midi),
+            velocity: 80,
+            duration: duration
+        });
+    });
+}
+
+// ==========================================
+// BASS
+// ==========================================
+
+function playBass(index, duration) {
+    const bass = loadedInstruments.bass;
+    if (!bass) return;
+
+    const notes = getScaleNotes();
+
+    const midi = notes[index % notes.length] - 24;
+
+    bass.start({
+        note: midiToNote(midi),
+        velocity: 90,
+        duration: duration
+    });
+}
+
+// ==========================================
+// TABLA
+// ==========================================
+
+function playTabla(index, duration) {
+    const tabla = loadedInstruments.tabla;
+    if (!tabla) return;
+
+    const notes = [
+        "C3", "D3", "G3", "D3"
+    ];
+
+    tabla.start({
+        note: notes[index % notes.length],
+        velocity: 90,
+        duration: duration
+    });
+}
+
+// ==========================================
+// DRUM MACHINE
+// ==========================================
+
+function playDrums(step) {
+    if (!drumMachine) return;
+
+    const time = audioContext.currentTime;
+
+    if (step % 4 === 0) {
+        drumMachine.start({
+            note: "kick",
+            velocity: 105,
+            time
+        });
+    }
+
+    if (step % 4 === 2) {
+        drumMachine.start({
+            note: "snare",
+            velocity: 90,
+            time
+        });
+    }
+
+    drumMachine.start({
+        note: "hat",
+        velocity: 65,
+        time
+    });
+}
+
+// ==========================================
+// PLAY ALL SELECTED INSTRUMENTS
+// ==========================================
+
+function playInstruments(step) {
+    const selected = getSelectedInstruments();
+
+    const duration =
+        Math.max(0.12, (60 / Number(tempoInput.value)) * 0.85);
+
+    const index = step % getScaleNotes().length;
+
+    selected.forEach(name => {
+
+        switch (name) {
+
+            case "piano":
+                playPiano(index, duration);
                 break;
 
             case "guitar":
-
-                playTone(
-                    noteFrequency(note + 12),
-                    0.22,
-                    "triangle",
-                    0.12
-                );
-
+                playGuitar(index, duration);
                 break;
 
             case "flute":
-
-                playTone(
-                    noteFrequency(note + 24),
-                    0.4,
-                    "sine",
-                    0.10
-                );
-
+                playFlute(index, duration);
                 break;
 
             case "strings":
-
-                playTone(
-                    noteFrequency(note + 12),
-                    0.5,
-                    "sawtooth",
-                    0.045
-                );
-
+                playStrings(index, duration * 1.8);
                 break;
 
             case "harmonium":
-
-                playTone(
-                    noteFrequency(note + 12),
-                    0.3,
-                    "square",
-                    0.045
-                );
-
+                playHarmonium(index, duration);
                 break;
 
             case "bass":
-
-                playTone(
-                    noteFrequency(note - 12),
-                    0.35,
-                    "triangle",
-                    0.16
-                );
-
+                if (step % 2 === 0) {
+                    playBass(index, duration);
+                }
                 break;
 
+            case "tabla":
+                playTabla(step, duration);
+                break;
         }
-
     });
-
 }
 
 // ==========================================
-// MAIN BEAT LOOP
+// MAIN RHYTHM ENGINE
 // ==========================================
 
 function nextBeat() {
-
     if (!playing) return;
 
     const rhythm = rhythmInput.value;
-
     const pattern = rhythmPatterns[rhythm];
 
     if (!pattern) {
-
-        statusBox.textContent =
-            "Please select a valid rhythm.";
-
-        playing = false;
-
+        stopMusic();
+        say("Invalid rhythm selected.");
         return;
-
     }
 
-    if (pattern[beat % pattern.length]) {
+    const accent =
+        pattern[beat % pattern.length];
 
-        playInstruments();
+    // Melodic instruments play continuously.
+    playInstruments(beat);
 
+    // Percussion follows the selected rhythm.
+    if (accent) {
+        playDrums(beat);
     }
 
     beat++;
 
     const bpm = Number(tempoInput.value);
-
     const interval = 60000 / bpm;
 
-    timer = setTimeout(
-        nextBeat,
-        interval
+    timer = setTimeout(nextBeat, interval);
+}
+
+// ==========================================
+// STOP ALL INSTRUMENTS
+// ==========================================
+
+function stopMusic() {
+    playing = false;
+
+    clearTimeout(timer);
+
+    if (piano) piano.stop();
+
+    if (drumMachine) drumMachine.stop();
+
+    Object.values(loadedInstruments).forEach(
+        instrument => instrument.stop()
     );
 
+    say("Music stopped. Ready for another session.");
 }
+
+stopButton.addEventListener("click", stopMusic);
 
 // ==========================================
 // START MUSIC
 // ==========================================
 
-playButton.addEventListener(
-    "click",
-    async function () {
+playButton.addEventListener("click", async function () {
 
-        if (playing) return;
+    if (playing) return;
 
-        if (!audioContext) {
+    const selected = getSelectedInstruments();
 
-            const AudioContextClass =
-                window.AudioContext ||
-                window.webkitAudioContext;
+    if (!selected.length) {
+        say("Please select at least one instrument.");
+        return;
+    }
 
-            if (!AudioContextClass) {
+    playButton.disabled = true;
 
-                statusBox.textContent =
-                    "Your browser does not support Web Audio.";
+    try {
+        await getAudio();
 
-                return;
-
-            }
-
-            audioContext =
-                new AudioContextClass();
-
-        }
-
-        if (audioContext.state === "suspended") {
-
-            await audioContext.resume();
-
-        }
-
-        if (getSelectedInstruments().length === 0) {
-
-            statusBox.textContent =
-                "Please select at least one instrument.";
-
-            return;
-
-        }
+        await loadSelectedInstruments(selected);
 
         playing = true;
-
         beat = 0;
 
-        statusBox.textContent =
-            "🎵 Music is playing!";
+        say("🎵 Real sampled instruments are playing!");
 
         nextBeat();
 
-    }
-);
-
-// ==========================================
-// STOP MUSIC
-// ==========================================
-
-stopButton.addEventListener(
-    "click",
-    function () {
+    } catch (error) {
 
         playing = false;
 
-        clearTimeout(timer);
+        say("Instrument error: " + error.message);
 
-        statusBox.textContent =
-            "Music stopped. Ready for another session.";
+        console.error(error);
 
+    } finally {
+        playButton.disabled = false;
     }
-);
+});
 
 // ==========================================
-// CLEAN UP WHEN LEAVING PAGE
+// CLEAN UP
 // ==========================================
 
-window.addEventListener(
-    "pagehide",
-    function () {
+window.addEventListener("pagehide", function () {
 
-        playing = false;
+    playing = false;
 
-        clearTimeout(timer);
+    clearTimeout(timer);
 
-        if (audioContext) {
+    if (piano) piano.dispose();
 
-            audioContext.close();
+    if (drumMachine) drumMachine.dispose();
 
-        }
+    Object.values(loadedInstruments).forEach(
+        instrument => instrument.dispose()
+    );
 
+    if (audioContext && audioContext.state !== "closed") {
+        audioContext.close();
     }
-);
+});
 
-console.log(
-    "YOUR STUDIO Manual Studio is ready!"
-);
+console.log("YOUR STUDIO - Sampled Sound Engine Ready");
