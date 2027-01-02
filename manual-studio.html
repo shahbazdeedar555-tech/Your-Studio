@@ -5,145 +5,146 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#173f35">
-
 <title>Manual Studio — Your Studio</title>
-
 <link rel="stylesheet" href="style.css">
 
 <style>
-* {
-    box-sizing: border-box;
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    padding:20px;
+    background:#f8f5ed;
+    color:#173f35;
+    font-family:Arial,sans-serif;
 }
 
-body {
-    margin: 0;
-    padding: 20px;
-    background: #f8f5ed;
-    color: #173f35;
-    font-family: Arial, sans-serif;
+.container{
+    max-width:650px;
+    margin:auto;
 }
 
-.container {
-    max-width: 650px;
-    margin: auto;
+.back{
+    display:inline-block;
+    margin-bottom:20px;
+    color:#245c4b;
+    text-decoration:none;
+    font-weight:bold;
 }
 
-.back {
-    display: inline-block;
-    margin-bottom: 20px;
-    color: #245c4b;
-    text-decoration: none;
-    font-weight: bold;
+h1{font-size:27px;margin-bottom:8px}
+.subtitle{color:#666;margin-bottom:25px}
+
+.section{
+    background:white;
+    padding:18px;
+    margin-bottom:18px;
+    border-radius:14px;
+    box-shadow:0 3px 12px #00000012;
 }
 
-h1 {
-    font-size: 27px;
-    margin-bottom: 8px;
+h2{font-size:19px;margin-top:0}
+
+label{
+    display:block;
+    margin:13px 0 7px;
+    font-weight:bold;
 }
 
-.subtitle {
-    color: #666;
-    margin-bottom: 25px;
+select,input[type="range"]{width:100%}
+
+select{
+    padding:12px;
+    border:1px solid #ccc;
+    border-radius:8px;
+    background:white;
+    color:#173f35;
+    font-size:16px;
 }
 
-.section {
-    background: white;
-    padding: 18px;
-    margin-bottom: 18px;
-    border-radius: 14px;
-    box-shadow: 0 3px 12px #00000012;
+#tempoValue{
+    font-weight:bold;
+    color:#245c4b;
+    text-align:center;
+    margin-top:10px;
 }
 
-h2 {
-    font-size: 19px;
-    margin-top: 0;
+.manual-instruments{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:13px;
 }
 
-label {
-    display: block;
-    margin: 13px 0 7px;
-    font-weight: bold;
+.manual-instruments label{
+    margin:0;
+    padding:12px;
+    border:1px solid #ddd;
+    border-radius:8px;
+    font-weight:normal;
 }
 
-select, input[type="range"] {
-    width: 100%;
+.manual-instruments input{
+    margin-right:7px;
+    accent-color:#245c4b;
 }
 
-select {
-    padding: 12px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    background: white;
-    color: #173f35;
-    font-size: 16px;
+/* INDIVIDUAL VOLUME */
+
+.volume-control{
+    margin:18px 0;
 }
 
-#tempoValue {
-    font-weight: bold;
-    color: #245c4b;
-    text-align: center;
-    margin-top: 10px;
+.volume-control label{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:8px;
 }
 
-.manual-instruments {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 13px;
+.volume-control input{
+    width:100%;
+    accent-color:#245c4b;
 }
 
-.manual-instruments label {
-    margin: 0;
-    padding: 12px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    font-weight: normal;
+.buttons{
+    display:flex;
+    gap:12px;
+    margin-top:20px;
 }
 
-.manual-instruments input {
-    margin-right: 7px;
-    accent-color: #245c4b;
+button{
+    flex:1;
+    padding:14px;
+    border:0;
+    border-radius:9px;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
 }
 
-.buttons {
-    display: flex;
-    gap: 12px;
-    margin-top: 20px;
+#playMusic{
+    background:#245c4b;
+    color:white;
 }
 
-button {
-    flex: 1;
-    padding: 14px;
-    border: none;
-    border-radius: 9px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
+#stopMusic{
+    background:#a43d35;
+    color:white;
 }
 
-#playMusic {
-    background: #245c4b;
-    color: white;
+#musicStatus{
+    text-align:center;
+    padding:15px;
+    margin-top:15px;
+    background:#edf3ef;
+    border-radius:9px;
+    color:#173f35;
 }
 
-#stopMusic {
-    background: #a43d35;
-    color: white;
-}
-
-#musicStatus {
-    text-align: center;
-    padding: 15px;
-    margin-top: 15px;
-    background: #edf3ef;
-    border-radius: 9px;
-    color: #173f35;
-}
-
-footer {
-    text-align: center;
-    margin-top: 30px;
-    font-size: 13px;
-    color: #777;
+footer{
+    text-align:center;
+    margin-top:30px;
+    font-size:13px;
+    color:#777;
 }
 </style>
 </head>
@@ -169,23 +170,18 @@ Create your own musical arrangement.
 <label for="rhythm">Choose Rhythm</label>
 
 <select id="rhythm">
-    <option value="keharwa">Keharwa</option>
-    <option value="dadra">Dadra</option>
-    <option value="teentaal">Teentaal</option>
-    <option value="leva-slow">Balochi Leva — Slow</option>
-    <option value="leva-normal">Balochi Leva — Normal</option>
-    <option value="leva-fast">Balochi Leva — Fast</option>
+<option value="keharwa">Keharwa</option>
+<option value="dadra">Dadra</option>
+<option value="teentaal">Teentaal</option>
+<option value="leva-slow">Balochi Leva — Slow</option>
+<option value="leva-normal">Balochi Leva — Normal</option>
+<option value="leva-fast">Balochi Leva — Fast</option>
 </select>
 
 <label for="tempo">Tempo — Speed</label>
 
-<input
-    type="range"
-    id="tempo"
-    min="50"
-    max="200"
-    value="110"
->
+<input type="range" id="tempo"
+min="50" max="200" value="110">
 
 <div id="tempoValue">110 BPM</div>
 
@@ -198,22 +194,22 @@ Create your own musical arrangement.
 <label for="musicKey">Key</label>
 
 <select id="musicKey">
-    <option value="C">C</option>
-    <option value="D">D</option>
-    <option value="E">E</option>
-    <option value="F">F</option>
-    <option value="G">G</option>
-    <option value="A">A</option>
-    <option value="B">B</option>
+<option value="C">C</option>
+<option value="D">D</option>
+<option value="E">E</option>
+<option value="F">F</option>
+<option value="G">G</option>
+<option value="A">A</option>
+<option value="B">B</option>
 </select>
 
 <label for="scale">Scale</label>
 
 <select id="scale">
-    <option value="major">Major</option>
-    <option value="minor">Minor</option>
-    <option value="harmonic">Harmonic Minor</option>
-    <option value="pentatonic">Pentatonic</option>
+<option value="major">Major</option>
+<option value="minor">Minor</option>
+<option value="harmonic">Harmonic Minor</option>
+<option value="pentatonic">Pentatonic</option>
 </select>
 
 </div>
@@ -224,46 +220,80 @@ Create your own musical arrangement.
 
 <div class="manual-instruments">
 
-<label>
-<input type="checkbox" value="drums">
-🥁 Drums
-</label>
+<label><input type="checkbox" value="drums"> 🥁 Drums</label>
+<label><input type="checkbox" value="tabla"> 🪘 Tabla</label>
+<label><input type="checkbox" value="piano"> 🎹 Piano</label>
+<label><input type="checkbox" value="guitar"> 🎸 Guitar</label>
+<label><input type="checkbox" value="flute"> 🪈 Flute</label>
+<label><input type="checkbox" value="strings"> 🎻 Strings / Pad</label>
+<label><input type="checkbox" value="harmonium"> 🎼 Harmonium</label>
+<label><input type="checkbox" value="bass"> 🎸 Bass</label>
 
-<label>
-<input type="checkbox" value="tabla">
-🪘 Tabla
-</label>
+</div>
+</div>
 
-<label>
-<input type="checkbox" value="piano">
-🎹 Piano
-</label>
+<!-- INDIVIDUAL VOLUME SECTION -->
 
-<label>
-<input type="checkbox" value="guitar">
-🎸 Guitar
-</label>
+<div class="section">
 
-<label>
-<input type="checkbox" value="flute">
-🪈 Flute
-</label>
+<h2>🎚️ Individual Instrument Volume</h2>
 
-<label>
-<input type="checkbox" value="strings">
-🎻 Strings / Pad
-</label>
+<p>Control each instrument separately.</p>
 
-<label>
-<input type="checkbox" value="harmonium">
-🎼 Harmonium
+<div class="volume-control">
+<label for="pianoVolume">
+🎹 Piano: <span id="pianoVolumeValue">85</span>
 </label>
+<input type="range" id="pianoVolume" min="0" max="127" value="85">
+</div>
 
-<label>
-<input type="checkbox" value="bass">
-🎸 Bass
+<div class="volume-control">
+<label for="guitarVolume">
+🎸 Guitar: <span id="guitarVolumeValue">85</span>
 </label>
+<input type="range" id="guitarVolume" min="0" max="127" value="85">
+</div>
 
+<div class="volume-control">
+<label for="fluteVolume">
+🪈 Flute: <span id="fluteVolumeValue">85</span>
+</label>
+<input type="range" id="fluteVolume" min="0" max="127" value="85">
+</div>
+
+<div class="volume-control">
+<label for="stringsVolume">
+🎻 Strings: <span id="stringsVolumeValue">85</span>
+</label>
+<input type="range" id="stringsVolume" min="0" max="127" value="85">
+</div>
+
+<div class="volume-control">
+<label for="harmoniumVolume">
+🎼 Harmonium: <span id="harmoniumVolumeValue">85</span>
+</label>
+<input type="range" id="harmoniumVolume" min="0" max="127" value="85">
+</div>
+
+<div class="volume-control">
+<label for="bassVolume">
+🎸 Bass: <span id="bassVolumeValue">85</span>
+</label>
+<input type="range" id="bassVolume" min="0" max="127" value="85">
+</div>
+
+<div class="volume-control">
+<label for="tablaVolume">
+🪘 Tabla: <span id="tablaVolumeValue">85</span>
+</label>
+<input type="range" id="tablaVolume" min="0" max="127" value="85">
+</div>
+
+<div class="volume-control">
+<label for="drumsVolume">
+🥁 Drums: <span id="drumsVolumeValue">85</span>
+</label>
+<input type="range" id="drumsVolume" min="0" max="127" value="85">
 </div>
 
 </div>
