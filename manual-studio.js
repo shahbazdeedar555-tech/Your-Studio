@@ -1,8 +1,9 @@
 
 /* ==========================================
    YOUR STUDIO - MANUAL STUDIO
-   Real Sampled Instrument Engine
-   Grand Piano + MIDI Soundfonts + Drums
+   Natural Sampled Grand Piano
+   Steinway Samples + Subtle Studio Reverb
+   MIDI Soundfonts + Drums
    Individual Instrument Volume Controls
 ========================================== */
 
@@ -12,6 +13,7 @@ let timer = null;
 let beat = 0;
 
 let piano = null;
+let pianoReverb = null;
 let drumMachine = null;
 
 const loadedInstruments = {};
@@ -376,23 +378,36 @@ async function loadSelectedInstruments(selected) {
             continue;
         }
 
-        // GRAND PIANO
+        // NATURAL GRAND PIANO
 
         if (name === "piano") {
 
             if (!piano) {
 
-                say("Loading sampled Grand Piano...");
+                say("Loading Steinway Grand Piano...");
 
                 piano = library.SplendidGrandPiano(
                     audio,
                     {
                         volume: getVolume("piano"),
-                        decayTime: 0.8
+                        decayTime: 0.5
                     }
                 );
 
                 await piano.ready;
+
+                // SUBTLE NATURAL STUDIO REVERB
+
+                if (library.Reverb && piano.output.addEffect) {
+
+                    pianoReverb = library.Reverb(audio);
+
+                    piano.output.addEffect(
+                        "studio-reverb",
+                        pianoReverb,
+                        0.12
+                    );
+                }
             }
 
             applyVolume("piano", piano);
@@ -435,7 +450,6 @@ async function loadSelectedInstruments(selected) {
     }
 }
 
-
 // ==========================================
 // GRAND PIANO - NATURAL TOUCH & DYNAMICS
 // ==========================================
@@ -448,10 +462,11 @@ function playPiano(index, duration) {
 
     const midi = notes[index % notes.length] + 12;
 
-    // Natural variation in piano touch
-        const velocityPattern = [
-    76, 88, 98, 110, 116, 102, 90
-];
+    // Balanced natural piano touch
+
+    const velocityPattern = [
+        68, 76, 84, 92, 98, 88, 78
+    ];
 
     const velocity =
         velocityPattern[index % velocityPattern.length];
@@ -459,11 +474,10 @@ function playPiano(index, duration) {
     piano.start({
         note: midiToNote(midi),
         velocity: velocity,
-        duration: duration * 1.25,
+        duration: duration,
         time: audioContext.currentTime + 0.02
     });
 }
-
 
 // ==========================================
 // GUITAR CHORDS
@@ -774,7 +788,7 @@ playButton.addEventListener("click", async function () {
 
         beat = 0;
 
-        say("🎵 Real sampled instruments are playing!");
+        say("🎵 Natural sampled instruments are playing!");
 
         nextBeat();
 
@@ -815,4 +829,4 @@ window.addEventListener("pagehide", function () {
     }
 });
 
-console.log("YOUR STUDIO - Sampled Sound Engine Ready");
+console.log("YOUR STUDIO - Natural Sampled Sound Engine Ready");
